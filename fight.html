@@ -137,6 +137,32 @@ a.sc{text-decoration:none;display:block}
 .empty{padding:60px 0;text-align:center;color:var(--mute)}
 .cmt-row{display:flex;gap:8px}.cmt-row button{font:600 11px Oswald;letter-spacing:.12em;color:#1a1405;background:linear-gradient(#F2D675,#D4AF37);border:0;border-radius:9px;padding:0 16px;cursor:pointer}
 .cm{padding:10px 0;border-top:1px solid #ffffff0d;font-size:13px}.cm div{display:flex;justify-content:space-between;gap:8px}.cm small{color:var(--mute)}.cm small u{cursor:pointer}.cm p{margin:4px 0 0;word-break:break-word}
+
+.cs h2 small{font:500 11px Inter;letter-spacing:0;color:var(--mute);margin-left:8px}
+.cs .bar2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 12px}
+.cs .srt{display:flex;gap:6px}.cs .srt button,.cs .tools button{font:600 10px Oswald;letter-spacing:.14em;color:var(--mute);background:#0b1630;border:1px solid #ffffff14;border-radius:99px;padding:6px 12px;cursor:pointer}
+.cs .srt button.on,.cs .tools button.on{color:#1a1405;background:linear-gradient(#F2D675,#D4AF37);border-color:transparent}
+.cs .comp{background:#0b1630;border:1px solid #ffffff14;border-radius:12px;padding:10px;margin-bottom:14px}
+.cs .comp textarea{width:100%;min-height:54px;max-height:200px;resize:vertical;background:transparent;border:0;outline:0;color:var(--ink);font:500 14px/1.4 Inter,system-ui,sans-serif}
+.cs .comp .rep{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding-bottom:6px;border-bottom:1px solid #ffffff0d;margin-bottom:6px}.cs .comp .rep u{cursor:pointer}
+.cs .tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}.cs .tools .sp{flex:1}.cs .tools .ct{font-size:11px;color:var(--mute)}
+.cs .tools .go{color:#1a1405;background:linear-gradient(#F2D675,#D4AF37);border-color:transparent;padding:7px 18px}.cs .tools .go[disabled]{opacity:.45;cursor:default}
+.cs .att{position:relative;display:inline-block;margin:6px 0 2px}.cs .att img{display:block;max-width:180px;max-height:140px;border-radius:10px}.cs .att b{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;text-align:center;line-height:22px;cursor:pointer;font-size:12px}
+.cs .tray{margin-top:8px;border-top:1px solid #ffffff0d;padding-top:8px}
+.cs .gifs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:260px;overflow:auto}.cs .gifs img{width:100%;height:84px;object-fit:cover;border-radius:8px;cursor:pointer;background:#0F1A33}
+.cs .stks{display:flex;gap:8px;flex-wrap:wrap}
+.stk{display:inline-grid;place-items:center;min-width:70px;padding:12px 16px;font:700 18px Oswald;letter-spacing:.06em;color:#1a1405;background:linear-gradient(#F2D675,#D4AF37 55%,#9C7A1E);clip-path:polygon(18% 0,82% 0,100% 30%,100% 70%,82% 100%,18% 100%,0 70%,0 30%);cursor:pointer;border:0}
+.stk.red{background:linear-gradient(#FF6A78,#E2283C);color:#fff}.stk.teal{background:linear-gradient(#7CF0E4,#2FD6C8);color:#04201d}
+.cs .cm2{padding:12px 0;border-top:1px solid #ffffff0d}.cs .cm2:first-of-type{border-top:0}
+.cs .cm2.hl{background:#D4AF3716;border-radius:10px;padding-left:8px;padding-right:8px}
+.cs .hd{display:flex;align-items:center;gap:8px;font-size:13px}.cs .hd small{color:var(--mute)}
+.av{width:28px;height:28px;flex:none;display:grid;place-items:center;font:700 11px Oswald;color:var(--gold2);background:#0b1630;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);box-shadow:inset 0 0 0 1px var(--gold)}
+.cs .bd{margin:6px 0 0 36px}.cs .bd p{margin:0 0 6px;font-size:14px;line-height:1.4;word-break:break-word;white-space:pre-wrap}
+.cs .bd img.m{max-width:min(100%,320px);max-height:300px;border-radius:10px;display:block;margin:4px 0;cursor:zoom-in}
+.cs .act{display:flex;gap:14px;align-items:center;font:600 11px Oswald;letter-spacing:.1em;color:var(--mute)}.cs .act span{cursor:pointer}.cs .act span.on{color:var(--red)}.cs .act span:hover{color:var(--ink)}
+.cs .rp{margin:8px 0 0 36px;border-left:2px solid #ffffff14;padding-left:10px}.cs .rp .cm2{padding:8px 0}
+.cs .more{font:600 11px Oswald;letter-spacing:.1em;color:var(--gold2);cursor:pointer;margin:6px 0 0 36px}
+#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:60;cursor:zoom-out}#lb img{max-width:94vw;max-height:90vh;border-radius:8px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#14233F;border:1px solid var(--line);border-radius:99px;padding:9px 16px;font-size:13px;display:none;z-index:50}
 </style>
 </head><body>
@@ -144,7 +170,7 @@ a.sc{text-decoration:none;display:block}
  <div class="top"><a class="back" id="back" href="league.html">&lsaquo; BACK</a><div class="brand">COMBAT</div><div class="crumb" id="crumb"></div></div>
  <div id="root"><div class="empty">Loading fight&hellip;</div></div>
 </div>
-<div id="toast"></div>
+<div id="toast"></div><div id="lb"><img alt=""></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="auth.js"></script>
 <script>
@@ -155,7 +181,10 @@ const f1=n=>(Math.round(n*10)/10).toFixed(1);
 const mmss=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const PTS={sl:.1,tdl:2,kd:8,ct:1/60,sb:1,rv:6,tdd:.5};
 const Q=new URLSearchParams(location.search),BID=Q.get('bout');
-const X={uid:null,name:'',picks:[],my:null,rx:[],cm:[]};
+const X={uid:null,name:'',picks:[],my:null,rx:[],cl:[],cm:[],sort:'top',reply:null,tray:null,draft:{gif:null,img:null,stk:null},open:{},gifs:{enabled:null,results:[],q:'',busy:false},posting:false,last:0};
+const FN='https://combat-sync.netlify.app/.netlify/functions/';
+const STK=[['ko','KO!','red'],['tap','TAP!',''],['ouch','OUCH','red'],['fire','FIRE',''],['goat','GOAT',''],['robbed','ROBBED','red'],['wow','WOW','teal'],['gg','GG','teal']];
+const GIFOK=/^https:\/\/(media\d*\.giphy\.com|i\.giphy\.com|media\d*\.tenor\.com|c\.tenor\.com|i\.imgur\.com)\//;
 function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 
 /* ---------- helpers ---------- */
@@ -230,10 +259,11 @@ async function loadExtras(D){
 }
 async function loadSocial(){
   const [c,r,p]=await Promise.all([
-    sb.from('fight_comments').select('id,user_id,display_name,body,created_at').eq('bout_id',BID).order('created_at',{ascending:false}).limit(100),
-    sb.from('fight_reactions').select('user_id,reaction').eq('bout_id',BID).eq('target_type','bout').eq('target_id',BID),
+    sb.from('fight_comments').select('id,user_id,display_name,body,parent_id,gif_url,image_url,sticker,created_at').eq('bout_id',BID).order('created_at',{ascending:false}).limit(300),
+    sb.from('fight_reactions').select('user_id,reaction,target_type,target_id').eq('bout_id',BID).limit(5000),
     sb.from('fight_picks').select('user_id,fighter_id,method').eq('bout_id',BID).limit(5000)]);
-  X.cm=c.data||[];X.rx=r.data||[];X.picks=p.data||[];X.my=X.picks.find(x=>x.user_id===X.uid)||null;
+  X.cm=c.data||[];const R=r.data||[];X.rx=R.filter(x=>x.target_type==='bout');X.cl=R.filter(x=>x.target_type==='comment'&&x.reaction==='like');
+  X.picks=p.data||[];X.my=X.picks.find(x=>x.user_id===X.uid)||null;
 }
 
 /* ---------- pieces ---------- */
@@ -277,8 +307,28 @@ function pollHtml(D,st){
   `${X.uid||!open?'':'<div class="note">Sign in to make your call.</div>'}${reactHtml()}</div>`}
 function reactHtml(){const R=[['fire','🔥'],['like','👍'],['wow','😮'],['ouch','🤕']];const cnt=k=>X.rx.filter(x=>x.reaction===k).length,mine=k=>X.rx.some(x=>x.user_id===X.uid&&x.reaction===k);
  return `<div class="rx">${R.map(r=>`<button data-rx="${r[0]}" class="${mine(r[0])?'on':''}">${r[1]} ${cnt(r[0])}</button>`).join('')}<button data-share>SHARE</button><span>${X.cm.length} comment${X.cm.length===1?'':'s'}</span></div>`}
-function commentsHtml(st){return `<div class="p"><h2>${st==='live'?'LIVE CHAT':'COMMENTS'}</h2>`+(X.uid?`<div class="cmt-row"><input class="cmt" id="cin" maxlength="1000" placeholder="${st==='live'?'Talk fight night':st==='final'?'Add your take':'Make your call'}"><button data-post>POST</button></div>`:'<div class="note" style="margin:0 0 8px"><a href="login.html" style="color:var(--gold2)">Sign in</a> to join the conversation.</div>')+
-  (X.cm.length?X.cm.map(c=>`<div class="cm"><div><b>${esc(c.display_name)}</b><small>${ago(c.created_at)}${c.user_id===X.uid?` · <u data-cdel="${c.id}">Delete</u>`:X.uid?` · <u data-crep="${c.id}">Report</u>`:''}</small></div><p>${esc(c.body)}</p></div>`).join(''):'<div class="note">Be the first to comment.</div>')+`<div class="note" style="margin-top:10px">Public to everyone on Combat.</div></div>`}
+function stkHtml(k,cls){const d=STK.find(x=>x[0]===k);return d?`<span class="stk ${d[2]}" style="cursor:default">${d[1]}</span>`:''}
+function compHtml(st){
+  if(!X.uid)return '<div class="note" style="margin:0 0 12px"><a href="login.html" style="color:var(--gold2)">Sign in</a> to join the conversation.</div>';
+  const rp=X.reply&&X.cm.find(c=>c.id===X.reply),d=X.draft;
+  return `<div class="comp">${rp?`<div class="rep"><span>Replying to <b>${esc(rp.display_name)}</b></span><u data-creply="">Cancel</u></div>`:''}<textarea id="cin" maxlength="1000" placeholder="${st==='live'?'Talk fight night':st==='final'?'Add your take':'Make your call'}"></textarea>`+
+   (d.img?`<div class="att"><img src="${esc(d.img.preview)}" alt=""><b data-rmatt="img">✕</b></div>`:'')+(d.gif?`<div class="att"><img src="${esc(d.gif)}" alt=""><b data-rmatt="gif">✕</b></div>`:'')+(d.stk?`<div class="att">${stkHtml(d.stk)}<b data-rmatt="stk">✕</b></div>`:'')+
+   `<div class="tools"><button data-tray="img" title="Add a photo">PHOTO</button><button data-tray="gif" class="${X.tray==='gif'?'on':''}">GIF</button><button data-tray="stk" class="${X.tray==='stk'?'on':''}">STICKERS</button><span class="sp"></span><span class="ct" id="cct">0/1000</span><button class="go" data-post ${X.posting?'disabled':''}>${X.posting?'POSTING…':'POST'}</button></div>`+
+   `<input type="file" id="cfile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>`+
+   (X.tray==='gif'?`<div class="tray" id="tray">${trayGif()}</div>`:X.tray==='stk'?`<div class="tray" id="tray"><div class="stks">${STK.map(s=>`<button class="stk ${s[2]}" data-stk="${s[0]}">${s[1]}</button>`).join('')}</div></div>`:'')+`</div>`}
+function trayGif(){const g=X.gifs;
+  if(g.enabled===false)return `<div class="note" style="margin:0 0 6px">Paste a GIF link from Giphy, Tenor or Imgur.</div><input class="cmt" id="gurl" placeholder="https://media.giphy.com/…gif"><div class="note" id="gerr" style="color:var(--red)"></div>`;
+  return `<input class="cmt" id="gq" placeholder="Search GIFs" value="${esc(g.q)}" style="margin-bottom:8px"><div class="gifs" id="gg">${g.busy?'<div class="note">Loading…</div>':g.results.length?g.results.map(r=>`<img src="${esc(r.preview)}" data-gif="${esc(r.url)}" alt="GIF" loading="lazy">`).join(''):'<div class="note">No GIFs found.</div>'}</div>`}
+function cmHtml(c,rep){const likes=X.cl.filter(x=>x.target_id===c.id).length,mine=X.cl.some(x=>x.target_id===c.id&&x.user_id===X.uid);
+  return `<div class="cm2" id="c-${c.id}"><div class="hd"><div class="av">${esc(ini(c.display_name)||'F')}</div><b>${esc(c.display_name)}</b><small>${ago(c.created_at)}</small></div><div class="bd">${c.body&&c.body.trim()?`<p>${esc(c.body)}</p>`:''}${c.image_url?`<img class="m" data-zoom="${esc(c.image_url)}" src="${esc(c.image_url)}" alt="" loading="lazy">`:''}${c.gif_url&&GIFOK.test(c.gif_url)?`<img class="m" data-zoom="${esc(c.gif_url)}" src="${esc(c.gif_url)}" alt="GIF" loading="lazy">`:''}${c.sticker?stkHtml(c.sticker):''}
+   <div class="act"><span data-clike="${c.id}" class="${mine?'on':''}">${mine?'♥':'♡'} ${likes||''} LIKE</span>${rep?'':`<span data-creply="${c.id}">REPLY</span>`}<span data-cshare="${c.id}">SHARE</span>${c.user_id===X.uid?`<span data-cdel="${c.id}">DELETE</span>`:X.uid?`<span data-crep="${c.id}">REPORT</span>`:''}</div></div></div>`}
+function commentsHtml(st){
+  const top=X.cm.filter(c=>!c.parent_id),kids={};X.cm.filter(c=>c.parent_id).forEach(c=>(kids[c.parent_id]=kids[c.parent_id]||[]).push(c));
+  const lk=id=>X.cl.filter(x=>x.target_id===id).length;
+  top.sort(X.sort==='top'?((a,b)=>(lk(b.id)-lk(a.id))||(new Date(b.created_at)-new Date(a.created_at))):((a,b)=>new Date(b.created_at)-new Date(a.created_at)));
+  const list=top.map(c=>{const k=(kids[c.id]||[]).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)),shown=X.open[c.id]?k:k.slice(0,2);
+    return cmHtml(c,false)+(k.length?`<div class="rp">${shown.map(r=>cmHtml(r,true)).join('')}</div>${k.length>2&&!X.open[c.id]?`<div class="more" data-more="${c.id}">VIEW ${k.length-2} MORE ${k.length-2>1?'REPLIES':'REPLY'}</div>`:''}`:'')}).join('');
+  return `<div class="p cs"><h2>${st==='live'?'LIVE CHAT':'COMMENTS'}<small>${X.cm.length}</small></h2><div class="bar2"><div class="srt"><button data-sort="top" class="${X.sort==='top'?'on':''}">TOP</button><button data-sort="new" class="${X.sort==='new'?'on':''}">NEWEST</button></div><button class="chip" data-share style="cursor:pointer;background:none">SHARE FIGHT</button></div>${compHtml(st)}${list||'<div class="note">Be the first to comment.</div>'}<div class="note" style="margin-top:10px">Public to everyone on Combat. Report anything that breaks the rules.</div></div>`}
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/60000));return m<1?'now':m<60?m+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
 function mineHtml(D,st,pts){if(!X.uid)return '';
  const ids=[D.b.fighter_a,D.b.fighter_b];
@@ -335,18 +385,51 @@ function render(D){
   // center
   const tapeP=`<div class="p gold"><h2>TALE OF THE TAPE</h2>${tapeRows(D)}${st==='up'?perFight(D):''}</div>`;
   let c2;
-  if(st==='up')c2=tapeP;
+  if(st==='up')c2=tapeP+commentsHtml(st);
   else{const MXZ=Math.max(1,A.hd,A.bd,A.lg,B.hd,B.bd,B.lg),hasT=A.hd+A.bd+A.lg+B.hd+B.bd+B.lg>0;
    c2=`<div class="p gold"><span class="tag">${st==='live'?(curR?'THROUGH ROUND '+curR:'LIVE'):'WHOLE FIGHT'}</span><h2>FIGHT STATS</h2>${A.sl+B.sl+A.tl+B.tl+A.tdl+B.tdl+A.kd+B.kd===0?'<div class="note" style="margin:0">Stats appear here as soon as the first numbers come in.</div>':dual('Sig. strikes landed',A.sl,B.sl)+(A.sa&&B.sa?dual('Sig. strike accuracy',Math.round(A.sl/A.sa*100),Math.round(B.sl/B.sa*100),'%'):'')+dual('Total strikes',A.tl,B.tl)+dual('Knockdowns',A.kd,B.kd)+dual('Takedowns',A.tdl,B.tdl)+dual('Control time',A.ct/60,B.ct/60,' min',f1)+dual('Submission attempts',A.sb,B.sb)+dual('Reversals',A.rv,B.rv)}</div>`+
    (hasT?`<div class="p"><h2>STRIKES TAKEN</h2><div class="hm"><div><div class="hh" style="--c:var(--L)">${esc(names[0].toUpperCase())}</div>${silo(B.hd,B.bd,B.lg,MXZ,names[0])}</div><div><div class="hh" style="--c:var(--R)">${esc(names[1].toUpperCase())}</div>${silo(A.hd,A.bd,A.lg,MXZ,names[1])}</div></div><div class="note">Darker red means more strikes landed on that area. Percent is share of strikes that fighter took.</div>${A.ds+B.ds+A.cl+B.cl+A.gr+B.gr?`<div class="sg">POSITION</div>${dual('Distance',A.ds,B.ds)}${dual('Clinch',A.cl,B.cl)}${dual('Ground',A.gr,B.gr)}`:''}</div>`:'')+
-   (hasR?`<div class="p"><h2>MOMENTUM BY ROUND</h2>${chart(rn,RA,RB,curR)}<div class="note"><span style="color:var(--L)">■</span> ${esc(names[0])} &nbsp; <span style="color:var(--R)">■</span> ${esc(names[1])} · sig. strikes landed each round</div></div>`:'')+tapeP}
+   (hasR?`<div class="p"><h2>MOMENTUM BY ROUND</h2>${chart(rn,RA,RB,curR)}<div class="note"><span style="color:var(--L)">■</span> ${esc(names[0])} &nbsp; <span style="color:var(--R)">■</span> ${esc(names[1])} · sig. strikes landed each round</div></div>`:'')+tapeP+commentsHtml(st)}
   const feedP=st==='up'?`<div class="p"><h2>FIGHT FEED</h2><div class="fe"><b>Waiting for the first bell</b>Knockdowns, takedowns, submissions and every round's totals post here as the fight happens.</div></div>`:
     `<div class="p gold"><h2>FIGHT FEED</h2>${has?feedHtml(D,st,A,B,names):'<div class="fe"><b>Waiting for the first numbers</b>Stats post here as the fight is scored.</div>'}<div class="note">Built from the official round-by-round stats, so it shows each round, not the exact second.</div></div>`;
   const covP=`<div class="p"><h2>COVERAGE</h2>${covHtml(D,st==='up'?'Opponent changes, weight misses, injuries, moved dates and fight-week news post here as the news sync finds them. Each item is matched to the fighters in this fight.':st==='live'?'Fight-night news and injury updates post here as they happen.':'Results, post-fight reaction, bonuses and what is next for each fighter post here as they come in.')}</div>`;
-  const c3=feedP+covP+pollHtml(D,st)+mineHtml(D,st,[pa.total,pb.total])+commentsHtml(st);
+  const c3=feedP+covP+pollHtml(D,st)+mineHtml(D,st,[pa.total,pb.total]);
   $('#root').innerHTML=`<div class="strip">${strip}</div>${hero}${share}<div class="grid"><div class="c1">${c1}</div><div class="c2">${c2}</div><div class="c3">${c3}</div></div>`;
   const cur=$('.strip .sc.on');if(cur&&!render.scrolled){cur.scrollIntoView({inline:'center',block:'nearest'});render.scrolled=1}
 }
+
+
+/* ---------- comment composer ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function gifLoad(q){const g=X.gifs;g.q=q||'';g.busy=true;drawTray();
+  try{const r=await fetch(FN+'gif-search'+(q?'?q='+encodeURIComponent(q):''));const j=await r.json();g.enabled=!!j.enabled;g.results=j.results||[]}catch(_){g.enabled=false}
+  g.busy=false;if(X.tray==='gif'){if(g.enabled===false)paint();else drawTray()}}
+function drawTray(){const t=$('#tray');if(t&&X.tray==='gif'){const f=document.activeElement&&document.activeElement.id==='gq'?document.activeElement:null,v=f?f.value:null;t.innerHTML=trayGif();if(f){const n=$('#gq');if(n){n.value=v;n.focus()}}}}
+let gqT=null;
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='cin'){const c=$('#cct');if(c)c.textContent=t.value.length+'/1000'}
+  else if(t.id==='gq'){clearTimeout(gqT);gqT=setTimeout(()=>gifLoad(t.value.trim()),400)}
+  else if(t.id==='gurl'){const v=t.value.trim(),er=$('#gerr');if(!v)return;if(GIFOK.test(v)&&/\.(gif|webp)(\?|$)/i.test(v)){X.draft.gif=v;X.tray=null;paint()}else if(er)er.textContent='Use a direct link from Giphy, Tenor or Imgur that ends in .gif'}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='cfile'||!t.files[0])return;const f=t.files[0];t.value='';
+  if(!/^image\//.test(f.type))return toast('Pick an image');if(f.size>15*1024*1024)return toast('That photo is too big');
+  toast('Preparing photo…');
+  try{let blob=f,ext=(f.type.split('/')[1]||'jpg').replace('jpeg','jpg');
+    if(f.type!=='image/gif'){const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));ext='jpg'}
+    if(blob.size>3*1024*1024)return toast('That image is over 3 MB');
+    X.draft.img={blob,ext,preview:URL.createObjectURL(blob)};X.tray=null;paint()}catch(_){toast("Couldn't read that image")}});
+async function postComment(){
+  if(X.posting||!X.uid)return;const ta=$('#cin'),body=((ta&&ta.value)||'').trim(),d=X.draft;
+  if(!body&&!d.img&&!d.gif&&!d.stk)return toast('Write something first');
+  if(Date.now()-X.last<3000)return toast('Slow down a sec');
+  X.posting=true;X.last=Date.now();const keep=ta?ta.value:'';paint();const t2=$('#cin');if(t2)t2.value=keep;
+  try{let image_url=null;
+    if(d.img){const path=X.uid+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+d.img.ext,{error:ue}=await sb.storage.from('fight-media').upload(path,d.img.blob,{contentType:d.img.blob.type||'image/jpeg',cacheControl:'31536000'});if(ue)throw ue;image_url=sb.storage.from('fight-media').getPublicUrl(path).data.publicUrl}
+    const row={bout_id:BID,display_name:(X.name||'Fan').slice(0,40),body:body.slice(0,1000),parent_id:X.reply||null,gif_url:d.gif||null,sticker:d.stk||null,image_url};
+    const {data,error}=await sb.from('fight_comments').insert(row).select('id,user_id,display_name,body,parent_id,gif_url,image_url,sticker,created_at').single();
+    if(error)throw error;X.cm.unshift(data);X.draft={gif:null,img:null,stk:null};X.reply=null;X.tray=null;X.posting=false;paint();const t3=$('#cin');if(t3)t3.value='';
+    if(row.parent_id)X.open[row.parent_id]=1;paint()
+  }catch(e){console.error(e);X.posting=false;paint();const t4=$('#cin');if(t4)t4.value=keep;toast("Couldn't post. Try again.")}}
+function hashJump(){const h=location.hash;if(!/^#c-/.test(h))return;const el=document.getElementById(h.slice(1));if(el){el.classList.add('hl');el.scrollIntoView({block:'center'})}}
 
 /* ---------- boot + live ---------- */
 let DATA=null,busy=false;
@@ -360,9 +443,11 @@ async function refresh(full){
   catch(e){console.error(e);if(!DATA)$('#root').innerHTML='<div class="empty">Could not load this fight. Pull to refresh.</div>'}
   finally{busy=false}
 }
-function paint(){if(!DATA)return;const a=document.activeElement,keep=a&&a.id==='cin'?a.value:null,y=scrollY;render(DATA);if(keep!==null){const i=$('#cin');if(i){i.value=keep;i.focus()}}scrollTo(0,y)}
+function paint(){if(!DATA)return;const c0=$('#cin'),keep=c0?c0.value:null,had=c0&&document.activeElement===c0,y=scrollY;render(DATA);const c1=$('#cin');if(c1&&keep){c1.value=keep;const n=$('#cct');if(n)n.textContent=keep.length+'/1000';if(had)c1.focus()}scrollTo(0,y)}
 let tm=null,ch=null;
-function schedule(){clearTimeout(tm);if(DATA&&DATA.b.status==='completed')return;tm=setTimeout(()=>{if(document.hidden)return schedule();refresh(false)},15000);
+function social(){let d;ch2=sb.channel('fightsoc-'+BID).on('postgres_changes',{event:'*',schema:'public',table:'fight_comments',filter:'bout_id=eq.'+BID},()=>{clearTimeout(d);d=setTimeout(()=>loadSocial().then(paint).catch(()=>{}),700)}).on('postgres_changes',{event:'*',schema:'public',table:'fight_reactions',filter:'bout_id=eq.'+BID},()=>{clearTimeout(d);d=setTimeout(()=>loadSocial().then(paint).catch(()=>{}),700)}).subscribe()}
+let ch2=null;
+function schedule(){if(!ch2)social();clearTimeout(tm);if(DATA&&DATA.b.status==='completed')return;tm=setTimeout(()=>{if(document.hidden)return schedule();refresh(false)},15000);
   if(!ch&&DATA){let deb;const bump=()=>{clearTimeout(deb);deb=setTimeout(()=>refresh(false),1200)};
    ch=sb.channel('fight-'+BID).on('postgres_changes',{event:'*',schema:'public',table:'bouts',filter:'id=eq.'+BID},bump).on('postgres_changes',{event:'*',schema:'public',table:'mma_stats'},bump).subscribe()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DATA&&DATA.b.status!=='completed')refresh(false)});
@@ -381,9 +466,23 @@ document.addEventListener('click',async e=>{
   const rx=t.closest('[data-rx]');if(rx){if(!X.uid)return toast('Sign in to react');const k=rx.dataset.rx,had=X.rx.some(x=>x.user_id===X.uid&&x.reaction===k);
     if(had){X.rx=X.rx.filter(x=>!(x.user_id===X.uid&&x.reaction===k));render(DATA);await sb.from('fight_reactions').delete().match({user_id:X.uid,target_type:'bout',target_id:BID,reaction:k})}
     else{X.rx.push({user_id:X.uid,reaction:k});render(DATA);const {error}=await sb.from('fight_reactions').insert({bout_id:BID,target_type:'bout',target_id:BID,reaction:k});if(error){X.rx=X.rx.filter(x=>!(x.user_id===X.uid&&x.reaction===k));render(DATA)}}return}
-  if(t.closest('[data-post]')){const el=$('#cin'),v=((el&&el.value)||'').trim();if(!v)return;const {data,error}=await sb.from('fight_comments').insert({bout_id:BID,display_name:(X.name||'Fan').slice(0,40),body:v.slice(0,1000)}).select('id,user_id,display_name,body,created_at').single();if(!error&&data){X.cm.unshift(data);render(DATA)}else toast("Couldn't post");return}
-  const cd=t.closest('[data-cdel]');if(cd){X.cm=X.cm.filter(c=>c.id!==cd.dataset.cdel);render(DATA);await sb.from('fight_comments').delete().eq('id',cd.dataset.cdel);return}
-  const cr=t.closest('[data-crep]');if(cr){await sb.from('fight_comment_reports').insert({comment_id:cr.dataset.crep,reason:'reported'});toast('Reported. Thanks.');return}
+  const tray=t.closest('[data-tray]');if(tray){const k=tray.dataset.tray;if(!X.uid)return toast('Sign in to comment');if(k==='img'){$('#cfile').click();return}X.tray=X.tray===k?null:k;paint();if(X.tray==='gif')gifLoad(X.gifs.q);return}
+  const stk=t.closest('[data-stk]');if(stk){X.draft.stk=stk.dataset.stk;X.tray=null;paint();return}
+  const gf=t.closest('[data-gif]');if(gf){X.draft.gif=gf.dataset.gif;X.tray=null;paint();return}
+  const rm=t.closest('[data-rmatt]');if(rm){X.draft[rm.dataset.rmatt]=null;paint();return}
+  const so=t.closest('[data-sort]');if(so){X.sort=so.dataset.sort;paint();return}
+  const mo=t.closest('[data-more]');if(mo){X.open[mo.dataset.more]=1;paint();return}
+  const zm=t.closest('[data-zoom]');if(zm){const lb=$('#lb');lb.firstElementChild.src=zm.dataset.zoom;lb.style.display='grid';return}
+  if(t.closest('#lb')){$('#lb').style.display='none';return}
+  const rpl=t.closest('[data-creply]');if(rpl){if(!X.uid)return toast('Sign in to reply');X.reply=rpl.dataset.creply||null;paint();const ta=$('#cin');if(ta){ta.focus();ta.scrollIntoView({block:'center',behavior:'smooth'})}return}
+  const lk=t.closest('[data-clike]');if(lk){if(!X.uid)return toast('Sign in to like');const id=lk.dataset.clike,had=X.cl.some(x=>x.target_id===id&&x.user_id===X.uid);
+    if(had){X.cl=X.cl.filter(x=>!(x.target_id===id&&x.user_id===X.uid));paint();await sb.from('fight_reactions').delete().match({user_id:X.uid,target_type:'comment',target_id:id,reaction:'like'})}
+    else{X.cl.push({user_id:X.uid,reaction:'like',target_type:'comment',target_id:id});paint();const {error}=await sb.from('fight_reactions').insert({bout_id:BID,target_type:'comment',target_id:id,reaction:'like'});if(error){X.cl=X.cl.filter(x=>!(x.target_id===id&&x.user_id===X.uid));paint()}}return}
+  const csh=t.closest('[data-cshare]');if(csh){const id=csh.dataset.cshare,c=X.cm.find(x=>x.id===id),url=location.origin+location.pathname+'?bout='+BID+'#c-'+id,txt=(c?c.display_name+': '+(c.body||'').slice(0,100):'Comment on Combat');let ch='copy';
+    try{if(navigator.share){await navigator.share({title:'Combat comment',text:txt,url});ch='native'}else{await navigator.clipboard.writeText(url);toast('Link copied')}}catch(_){return}sb.from('fight_shares').insert({bout_id:BID,channel:ch});return}
+  if(t.closest('[data-post]')){await postComment();return}
+  const cd=t.closest('[data-cdel]');if(cd){const id=cd.dataset.cdel;X.cm=X.cm.filter(c=>c.id!==id&&c.parent_id!==id);paint();await sb.from('fight_comments').delete().eq('id',id);return}
+  const cr=t.closest('[data-crep]');if(cr){const {error}=await sb.from('fight_comment_reports').insert({comment_id:cr.dataset.crep,reason:'reported'});toast(error?'Already reported. Thanks.':'Reported. Thanks.');return}
   if(t.closest('[data-share]')){const f=DATA.fm,w=b.winner_id?f[b.winner_id].full_name:'',l=b.winner_id?f[b.winner_id===b.fighter_a?b.fighter_b:b.fighter_a].full_name:'',txt=w?w+' def. '+l+' ('+mth(b.method)+')':lastN(f[b.fighter_a].full_name)+' vs '+lastN(f[b.fighter_b].full_name);let ch='copy';
     try{if(navigator.share){await navigator.share({title:'Combat fight',text:txt,url:location.href});ch='native'}else{await navigator.clipboard.writeText(txt+' '+location.href);toast('Copied')}}catch(_){return}sb.from('fight_shares').insert({bout_id:BID,channel:ch})}
 });
@@ -392,8 +491,8 @@ $('#back').addEventListener('click',e=>{if(history.length>1&&document.referrer&&
 (async()=>{
   if(!BID){$('#root').innerHTML='<div class="empty">No fight selected.</div>';return}
   try{const u=await CombatAuth.getUser();if(u){X.uid=u.id;const p=await CombatAuth.getProfile(u.id);X.name=(p&&p.display_name)||''}}catch(_){}
-  loadSocial().then(()=>paint()).catch(()=>{});
-  await refresh(true);
+  loadSocial().then(()=>{paint();hashJump()}).catch(()=>{});
+  await refresh(true);hashJump();
 })();
 </script>
 </body></html>
