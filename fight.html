@@ -35,7 +35,7 @@ h2{font:600 15px Oswald;letter-spacing:.14em;margin:0 0 12px;color:var(--ink)}
 .cb b{color:var(--gold2);font-weight:600}
 .arena{display:grid;grid-template-columns:1fr 220px 1fr;gap:10px;align-items:center;padding:14px 40px 26px}
 .cn{display:flex;align-items:center;gap:20px}.cn.r{flex-direction:row-reverse;text-align:right}
-.oc{width:128px;height:128px;flex:none;background:radial-gradient(circle at 35% 28%,#fff 0%,var(--c) 55%,#000 130%);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);position:relative;filter:drop-shadow(0 0 14px var(--c))}
+.oc{width:128px;height:128px;flex:none;background:radial-gradient(circle at 35% 28%,#fff 0%,var(--c) 55%,#000 130%);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);position:relative;filter:drop-shadow(0 0 14px var(--t,var(--c)))}
 .oc i{position:absolute;inset:3.6%;background:#0F0F12;clip-path:inherit;display:grid;place-items:center;font:700 42px Oswald;font-style:normal;color:var(--t,var(--c))}
 .cn small{display:block;font:600 11px Oswald;letter-spacing:.2em;color:var(--t,var(--c));margin-bottom:6px}
 .cn h1{margin:0;font:700 clamp(26px,3.6vw,46px)/1 Oswald;letter-spacing:.01em}
@@ -190,6 +190,7 @@ function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';cl
 /* ---------- helpers ---------- */
 const WCC={Heavyweight:'#E2283C','Light Heavyweight':'#B57BFF',Middleweight:'#3A7BFF',Welterweight:'#F4F4F2',Lightweight:'#B5452B',Featherweight:'#1FB5A3',Bantamweight:'#9ACD32',Flyweight:'#fffdd0',"Women's Strawweight":'#E58CB0',"Women's Flyweight":'#E0239A',"Women's Bantamweight":'#6EC6F0'};
 const wcol=w=>WCC[w]||(String(w||'').includes('Women')?'#E58CB0':'#D4AF37'),BMFC='#1A1A1D',txc=c=>c===BMFC?'#D8D6CF':c;
+const FC=f=>f&&f.is_bmf?BMFC:f&&f.is_champion?'#D4AF37':wcol((f&&f.announced_weight_class)||(window.__bwc||''));
 const ccol=f=>f&&f.is_bmf?BMFC:f&&f.is_champion?'#D4AF37':wcol(f&&f.announced_weight_class);
 const lastN=n=>(n||'').trim().split(/\s+/).slice(-1)[0]||'';
 const firstN=n=>(n||'').trim().split(/\s+/).slice(0,-1).join(' ');
@@ -366,7 +367,7 @@ function render(D){
   const days=Math.round((new Date(b.bout_date+'T12:00:00')-new Date(new Date().toDateString()))/86400000);
   const cbL=st==='live'?`<span><b><i class="dot"></i>LIVE</b> · ${curR?'ROUND '+curR+' · ':''}${esc((b.event_name||'').toUpperCase())}</span><span>UPDATES EVERY MINUTE</span>`:st==='final'?`<span><b>FINAL</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{month:'short',day:'numeric'}).toUpperCase())}</span><span>${sch} ROUNDS · ${pos(myPos)}</span>`:canc?`<span><b style="color:var(--red)">CANCELED</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{month:'short',day:'numeric'}).toUpperCase())}</span><span>OFF THE CARD</span>`:`<span><b>${pos(myPos)}</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{weekday:'short',month:'short',day:'numeric'}).toUpperCase())}</span><span>${days>0?'IN '+days+' DAY'+(days>1?'S':''):days===0?'TODAY':''} · ${sch} × 5:00</span>`;
   const win=st==='final'&&b.winner_id;
-  const side=(f,c0,cls,tot,pts,id)=>{const c=b.weight_class?wcol(b.weight_class):ccol(f),nm=f.full_name||'',w=win&&b.winner_id===id;
+  const side=(f,c0,cls,tot,pts,id)=>{const c=FC(f),nm=f.full_name||'',w=win&&b.winner_id===id;
     const tc=[age(f)!=null?age(f)+' YRS':null,ft(f.height_cm),f.reach_cm?rch(f.reach_cm)+' REACH':null,f.stance?f.stance.toUpperCase():null].filter(Boolean);
     return `<div class="cn ${cls} ${win&&!w?'dim':''}" style="--c:${c};--t:${txc(c)}"><div class="oc"><i${f.photo_url?` style="background:#0F0F12 url('${esc(f.photo_url)}') center top/cover no-repeat"`:''}>${f.photo_url?'':esc(ini(nm))}</i></div><div>${w?'<div class="wn">WINNER</div>':'<small>'+(cls?'RIGHT':'LEFT')+' CORNER</small>'}<h1><span>${esc(firstN(nm).toUpperCase())}</span>${esc(lastN(nm).toUpperCase())}</h1><div class="rec">${esc(recOf(f))}<em>${esc(f.nationality||'')}</em></div>`+
      (has?`<div class="lt"><span><b>SIG</b>${tot.sl}</span><span><b>TD</b>${tot.tdl}</span><span><b>KD</b>${tot.kd}</span><span><b>CTRL</b>${mmss(tot.ct)}</span><span><b>SUB</b>${tot.sb}</span></div><div class="pts"><small>FIGHT POINTS${st==='live'?' · LIVE':''}</small>${f1(pts)}</div>`:`<div class="tc">${tc.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`)+`</div></div>`};
@@ -374,6 +375,7 @@ function render(D){
   const mid=st==='live'?`<div class="vsb"><div class="ring"><i></i></div><div class="big">${curR?'R'+curR:'R1'}</div><div class="pips">${pips}</div><div class="belt" style="background:var(--red);color:#fff"><span class="dot" style="background:#fff"></span>LIVE</div></div>`:
     st==='final'?`<div class="vsb"><div class="ring"><i></i></div><div class="mth">${esc(mth(b.method))}</div><div class="s" style="font-size:14px;color:var(--ink)">${b.end_round?'ROUND '+b.end_round:''}${b.end_time?' · '+esc(b.end_time):''}</div>${b.method_detail?`<div class="s">${esc(b.method_detail)}</div>`:''}<div class="belt">FINAL</div></div>`:
     `<div class="vsb"><div class="ring"><i></i></div><div class="vs">VS</div>${canc?'<div class="belt" style="background:var(--red);color:#fff">CANCELED</div>':`<div class="belt">${b.is_title_fight?'TITLE FIGHT':esc((b.weight_class||'').toUpperCase())}</div>`}<div class="s">${esc(b.event_name||'')}</div></div>`;
+  window.__bwc=b.weight_class||'';{const r=document.documentElement.style;r.setProperty('--L',txc(FC(fa)));r.setProperty('--R',txc(FC(fb)))}
   const hero=`<section class="cage"><div class="cg"><div class="cb">${cbL}</div><div class="arena">${side(fa,'var(--L)','',A,pa.total,b.fighter_a)}${mid}${side(fb,'var(--R)','r',B,pb.total,b.fighter_b)}</div></div></section>`;
   let share='';
   if(has&&A.sl+B.sl>0){const sh=Math.round(A.sl/(A.sl+B.sl)*100);share=`<section class="share"><div class="bar" style="--a:${A.sl};--b:${B.sl}"><span></span><span></span></div><div class="bl"><span>${esc(names[0].toUpperCase())} ${sh}%</span><em>Share of significant strikes landed</em><span>${100-sh}% ${esc(names[1].toUpperCase())}</span></div></section>`}
