@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#0A1124">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap">
 <style>
-:root{--bg:#0A1124;--panel:#0F1A33;--panel2:#14233F;--ink:#EAF0FF;--mute:#8E9BBB;--gold:#D4AF37;--gold2:#F2D675;--gold3:#9C7A1E;--L:#2FD6C8;--R:#F2D675;--red:#FF3B4E;--line:#D4AF3755;color-scheme:dark}
+:root{--bg:#0A1124;--panel:#0F1A33;--panel2:#14233F;--ink:#EAF0FF;--mute:#8E9BBB;--gold:#D4AF37;--gold2:#F2D675;--gold3:#9C7A1E;--L:#3A7BFF;--R:#E2283C;--red:#FF3B4E;--line:#D4AF3755;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.4 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background-image:radial-gradient(900px 500px at 8% -5%,#2FD6C812,transparent 60%),radial-gradient(800px 500px at 100% 0,#FF3B4E12,transparent 60%)}
 .wrap{max-width:1240px;margin:0 auto;padding-bottom:48px}
@@ -30,7 +30,7 @@ h2{font:600 15px Oswald;letter-spacing:.14em;margin:0 0 12px;color:var(--ink)}
  clip-path:polygon(33px 0,calc(100% - 33px) 0,100% 33px,100% calc(100% - 33px),calc(100% - 33px) 100%,33px 100%,0 calc(100% - 33px),0 33px);
  background:
   repeating-linear-gradient(45deg,#ffffff07 0 1px,transparent 1px 14px),repeating-linear-gradient(-45deg,#ffffff07 0 1px,transparent 1px 14px),
-  linear-gradient(105deg,#2FD6C826 0,#2FD6C80a 38%,transparent 46% 54%,#F2D67508 62%,#F2D67526 100%),#0B1530}
+  linear-gradient(105deg,#3A7BFF26 0,#3A7BFF0a 38%,transparent 46% 54%,#E2283C08 62%,#E2283C26 100%),#0B1530}
 .cb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 40px 0;font:600 12px Oswald;letter-spacing:.16em;color:var(--mute)}
 .cb b{color:var(--gold2);font-weight:600}
 .arena{display:grid;grid-template-columns:1fr 220px 1fr;gap:10px;align-items:center;padding:14px 40px 26px}
@@ -375,7 +375,7 @@ function render(D){
   const mid=st==='live'?`<div class="vsb"><div class="ring"><i></i></div><div class="big">${curR?'R'+curR:'R1'}</div><div class="pips">${pips}</div><div class="belt" style="background:var(--red);color:#fff"><span class="dot" style="background:#fff"></span>LIVE</div></div>`:
     st==='final'?`<div class="vsb"><div class="ring"><i></i></div><div class="mth">${esc(mth(b.method))}</div><div class="s" style="font-size:14px;color:var(--ink)">${b.end_round?'ROUND '+b.end_round:''}${b.end_time?' · '+esc(b.end_time):''}</div>${b.method_detail?`<div class="s">${esc(b.method_detail)}</div>`:''}<div class="belt">FINAL</div></div>`:
     `<div class="vsb"><div class="ring"><i></i></div><div class="vs">VS</div>${canc?'<div class="belt" style="background:var(--red);color:#fff">CANCELED</div>':`<div class="belt">${b.is_title_fight?'TITLE FIGHT':esc((b.weight_class||'').toUpperCase())}</div>`}<div class="s">${esc(b.event_name||'')}</div></div>`;
-  window.__bwc=b.weight_class||'';{const r=document.documentElement.style;r.setProperty('--L',txc(FC(fa)));r.setProperty('--R',txc(FC(fb)))}
+  window.__bwc=b.weight_class||'';
   const hero=`<section class="cage"><div class="cg"><div class="cb">${cbL}</div><div class="arena">${side(fa,'var(--L)','',A,pa.total,b.fighter_a)}${mid}${side(fb,'var(--R)','r',B,pb.total,b.fighter_b)}</div></div></section>`;
   let share='';
   if(has&&A.sl+B.sl>0){const sh=Math.round(A.sl/(A.sl+B.sl)*100);share=`<section class="share"><div class="bar" style="--a:${A.sl};--b:${B.sl}"><span></span><span></span></div><div class="bl"><span>${esc(names[0].toUpperCase())} ${sh}%</span><em>Share of significant strikes landed</em><span>${100-sh}% ${esc(names[1].toUpperCase())}</span></div></section>`}
