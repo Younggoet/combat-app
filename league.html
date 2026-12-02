@@ -1211,7 +1211,7 @@ async function runIntent(i){if(i==='create'&&Z.sportQ==='bkfc'){location.href='b
     await loadMine();
     if(jc)return await lookupCode(jc);
     if(Z.intent){const i=Z.intent;Z.intent=null;history.replaceState(null,'','league.html');return await runIntent(i)}
-    const oid=q.get('open');if(oid&&Z.leagues.some(l=>l.id===oid)){await openLeague(oid);history.replaceState(null,'','league.html');return}
+    const oid=q.get('open');if(oid&&Z.leagues.some(l=>l.id===oid)){await openLeague(oid);const fq=q.get('fighter');history.replaceState(null,'','league.html');if(fq){try{if(!Z.fmap[fq]){const {data:ff}=await sb.from('fighters').select(FCOLS).eq('id',fq);(ff||[]).forEach(x=>Z.fmap[x.id]=fx(x))}if(Z.fmap[fq])fpOpen(fq)}catch(e){}}return}
     try{const sv=JSON.parse(localStorage.getItem('cb_nav')||'null');if(sv&&sv.lid&&Z.leagues.some(l=>l.id===sv.lid)){await openLeague(sv.lid,sv);if(Z.v==='league')return}}catch(e){}
     go('home');
   }catch(e){console.error(e);$('#app').innerHTML=`<div class="pad" style="padding-top:30vh;text-align:center"><div class="h" style="font-size:22px">Couldn't load your leagues</div><div class="mut" style="margin:8px 0 16px">Check your connection and try again.</div><button class="btn g" onclick="location.reload()">RETRY</button></div>`}

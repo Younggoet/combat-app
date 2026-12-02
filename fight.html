@@ -192,6 +192,9 @@ const WCC={Heavyweight:'#E2283C','Light Heavyweight':'#B57BFF',Middleweight:'#3A
 const wcol=w=>WCC[w]||(String(w||'').includes('Women')?'#E58CB0':'#D4AF37'),BMFC='#1A1A1D',txc=c=>c===BMFC?'#D8D6CF':c;
 const FC=f=>f&&f.is_bmf?BMFC:f&&f.is_champion?'#D4AF37':wcol((f&&f.announced_weight_class)||(window.__bwc||''));
 const ccol=f=>f&&f.is_bmf?BMFC:f&&f.is_champion?'#D4AF37':wcol(f&&f.announced_weight_class);
+const FLAGS={'United States':'US','Brazil':'BR','Russia':'RU','Mexico':'MX','Canada':'CA','Australia':'AU','China':'CN','United Kingdom':'GB','Japan':'JP','France':'FR','Poland':'PL','New Zealand':'NZ','South Korea':'KR','Peru':'PE','Georgia':'GE','Kyrgyzstan':'KG','Morocco':'MA','Azerbaijan':'AZ','Argentina':'AR','Serbia':'RS','Chile':'CL','Ireland':'IE','Uzbekistan':'UZ','Kazakhstan':'KZ','Nigeria':'NG','Armenia':'AM','Lithuania':'LT','Spain':'ES','Moldova':'MD','Ukraine':'UA','Jamaica':'JM','Kingdom of Denmark':'DK','Denmark':'DK','Tajikistan':'TJ','Ecuador':'EC','Portugal':'PT','Germany':'DE','Netherlands':'NL','Sweden':'SE','Croatia':'HR','India':'IN','Cuba':'CU','Slovakia':'SK','South Africa':'ZA','Belgium':'BE','Dominican Republic':'DO','Italy':'IT','Venezuela':'VE','Czechia':'CZ','Montenegro':'ME','Austria':'AT','Uganda':'UG','Afghanistan':'AF','Angola':'AO','Bahrain':'BH','Panama':'PA','Nepal':'NP','Myanmar':'MM','Finland':'FI','Türkiye':'TR','Turkey':'TR','Cameroon':'CM','Philippines':'PH','Thailand':'TH','Iran':'IR','Israel':'IL','Colombia':'CO','Bolivia':'BO','Norway':'NO','Switzerland':'CH','Bulgaria':'BG','Romania':'RO','Hungary':'HU','Mongolia':'MN','Tunisia':'TN','Egypt':'EG','Estonia':'EE','Latvia':'LV','Belarus':'BY','Greece':'GR','Iceland':'IS','Puerto Rico':'PR','Uruguay':'UY','Paraguay':'PY','Costa Rica':'CR'};
+const SUBF={'England':'gbeng','Scotland':'gbsct','Wales':'gbwls'};
+const rflag=c=>{c=String(c||'').trim();if(!c)return'';if(SUBF[c]){const t=SUBF[c];return '\u{1F3F4}'+[...t].map(ch=>String.fromCodePoint(0xE0000+ch.charCodeAt(0))).join('')+'\u{E007F}'}const k=FLAGS[c];return k?[...k].map(ch=>String.fromCodePoint(0x1F1E6+ch.charCodeAt(0)-65)).join(''):''};
 const lastN=n=>(n||'').trim().split(/\s+/).slice(-1)[0]||'';
 const firstN=n=>(n||'').trim().split(/\s+/).slice(0,-1).join(' ');
 const ini=n=>{const p=(n||'').trim().split(/\s+/);return ((p[0]||'')[0]||'')+((p.length>1?p[p.length-1][0]:'')||'')};
@@ -258,7 +261,7 @@ async function loadExtras(D){
     const {data:tm}=await sb.from('teams').select('id,name,league_id,leagues(name)').eq('owner_user_id',X.uid);
     const tids=(tm||[]).map(t=>t.id);
     if(tids.length){const {data:ro}=await sb.from('cr_rosters').select('team_id,fighter_id').in('team_id',tids).in('fighter_id',ids);D.mine=(ro||[]).map(r=>{const t=tm.find(x=>x.id===r.team_id);return{fid:r.fighter_id,team:t.name,league:(t.leagues||{}).name}})}
-    D.myLeagues=(tm||[]).length;
+    D.myLeagues=(tm||[]).length;D.lid=((tm||[])[0]||{}).league_id||null;
   }catch(e){}}
 }
 async function loadSocial(){
@@ -369,7 +372,7 @@ function render(D){
   const win=st==='final'&&b.winner_id;
   const side=(f,c0,cls,tot,pts,id)=>{const c=FC(f),nm=f.full_name||'',w=win&&b.winner_id===id;
     const tc=[age(f)!=null?age(f)+' YRS':null,ft(f.height_cm),f.reach_cm?rch(f.reach_cm)+' REACH':null,f.stance?f.stance.toUpperCase():null].filter(Boolean);
-    return `<div class="cn ${cls} ${win&&!w?'dim':''}" style="--c:${c};--t:${txc(c)}"><div class="oc"><i${f.photo_url?` style="background:#0F0F12 url('${esc(f.photo_url)}') center top/cover no-repeat"`:''}>${f.photo_url?'':esc(ini(nm))}</i></div><div>${w?'<div class="wn">WINNER</div>':'<small>'+(cls?'RIGHT':'LEFT')+' CORNER</small>'}<h1><span>${esc(firstN(nm).toUpperCase())}</span>${esc(lastN(nm).toUpperCase())}</h1><div class="rec">${esc(recOf(f))}<em>${esc(f.nationality||'')}</em></div>`+
+    return `<div class="cn ${cls} ${win&&!w?'dim':''}" style="--c:${c};--t:${txc(c)}"><div class="oc" data-prof="${id}" role="link" tabindex="0" aria-label="Open ${esc(nm)}'s profile" style="cursor:pointer"><i${f.photo_url?` style="background:#0F0F12 url('${esc(f.photo_url)}') center top/cover no-repeat"`:''}>${f.photo_url?'':esc(ini(nm))}</i></div><div>${w?'<div class="wn">WINNER</div>':'<small>'+(cls?'RIGHT':'LEFT')+' CORNER</small>'}<h1><span>${esc(firstN(nm).toUpperCase())}</span>${esc(lastN(nm).toUpperCase())}</h1><div class="rec">${esc(recOf(f))}<em title="${esc(f.nationality||'')}" style="font-style:normal;font-size:20px;line-height:1">${rflag(f.nationality)||esc(f.nationality||'')}</em></div>`+
      (has?`<div class="lt"><span><b>SIG</b>${tot.sl}</span><span><b>TD</b>${tot.tdl}</span><span><b>KD</b>${tot.kd}</span><span><b>CTRL</b>${mmss(tot.ct)}</span><span><b>SUB</b>${tot.sb}</span></div><div class="pts"><small>FIGHT POINTS${st==='live'?' · LIVE':''}</small>${f1(pts)}</div>`:`<div class="tc">${tc.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`)+`</div></div>`};
   const pips=Array.from({length:sch},(_,i)=>{const r=i+1;return `<i class="${st==='live'?(r<curR?'d':r===curR?'n':''):''}"></i>`}).join('');
   const mid=st==='live'?`<div class="vsb"><div class="ring"><i></i></div><div class="big">${curR?'R'+curR:'R1'}</div><div class="pips">${pips}</div><div class="belt" style="background:var(--red);color:#fff"><span class="dot" style="background:#fff"></span>LIVE</div></div>`:
@@ -460,6 +463,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DATA&&DAT
 /* ---------- actions ---------- */
 document.addEventListener('click',async e=>{
   const t=e.target;
+  const pf=t.closest('[data-prof]');if(pf){const lid=DATA&&DATA.lid;if(lid)location.href='league.html?open='+encodeURIComponent(lid)+'&fighter='+encodeURIComponent(pf.dataset.prof);else toast('Join a league to open fighter profiles');return}
   const cf=t.closest('[data-cf] button');if(cf){const w=cf.closest('.p');w.querySelectorAll('[data-cf] button').forEach(x=>x.classList.toggle('on',x===cf));w.querySelectorAll('[data-cl] .cv').forEach(a=>a.style.display=cf.dataset.k==='all'||a.dataset.k===cf.dataset.k?'':'none');return}
   if(!DATA)return;const b=DATA.b;
   const pk=t.closest('[data-pick]'),me=t.closest('[data-meth]');
