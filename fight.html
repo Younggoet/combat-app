@@ -293,7 +293,7 @@ function oddsBar(D){const a=D.b.fighter_a_moneyline,b=D.b.fighter_b_moneyline,L=
 
 /* ---------- page ---------- */
 function render(D){
-  const b=D.b,st=b.status==='completed'?'final':b.status==='live'?'live':'up';
+  const b=D.b,canc=b.status==='cancelled',st=b.status==='completed'?'final':b.status==='live'?'live':'up';
   const fa=D.fm[b.fighter_a]||{},fb=D.fm[b.fighter_b]||{},names=[lastN(fa.full_name),lastN(fb.full_name)];
   const sch=Math.max(b.scheduled_rounds||((b.is_title_fight||b.bout_order===1)?5:3),b.end_round||0,...Object.keys(D.R).map(Number));
   const rn=Object.keys(D.R).map(Number).sort((x,y)=>x-y),curR=rn.length?rn[rn.length-1]:0,hasR=rn.length>0;
@@ -312,7 +312,7 @@ function render(D){
   // hero
   const days=Math.round((new Date(b.bout_date+'T12:00:00')-new Date(new Date().toDateString()))/86400000);
   const cbL=st==='live'?`<span><b><i class="dot"></i>LIVE</b> · ${curR?'ROUND '+curR+' · ':''}${esc((b.event_name||'').toUpperCase())}</span><span>UPDATES EVERY MINUTE</span>`:st==='final'?`<span><b>FINAL</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{month:'short',day:'numeric'}).toUpperCase())}</span><span>${sch} ROUNDS · ${pos(myPos)}</span>`:canc?`<span><b style="color:var(--red)">CANCELED</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{month:'short',day:'numeric'}).toUpperCase())}</span><span>OFF THE CARD</span>`:`<span><b>${pos(myPos)}</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{weekday:'short',month:'short',day:'numeric'}).toUpperCase())}</span><span>${days>0?'IN '+days+' DAY'+(days>1?'S':''):days===0?'TODAY':''} · ${sch} × 5:00</span>`;
-  const canc=b.status==='cancelled',win=st==='final'&&b.winner_id;
+  const win=st==='final'&&b.winner_id;
   const side=(f,c,cls,tot,pts,id)=>{const nm=f.full_name||'',w=win&&b.winner_id===id;
     const tc=[age(f)!=null?age(f)+' YRS':null,ft(f.height_cm),f.reach_cm?rch(f.reach_cm)+' REACH':null,f.stance?f.stance.toUpperCase():null].filter(Boolean);
     return `<div class="cn ${cls} ${win&&!w?'dim':''}" style="--c:${c}"><div class="oc"><i${f.photo_url?` style="background:#0F0F12 url('${esc(f.photo_url)}') center top/cover no-repeat"`:''}>${f.photo_url?'':esc(ini(nm))}</i></div><div>${w?'<div class="wn">WINNER</div>':'<small>'+(cls?'RIGHT':'LEFT')+' CORNER</small>'}<h1><span>${esc(firstN(nm).toUpperCase())}</span>${esc(lastN(nm).toUpperCase())}</h1><div class="rec">${esc(recOf(f))}<em>${esc(f.nationality||'')}</em></div>`+
