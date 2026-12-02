@@ -36,8 +36,8 @@ h2{font:600 15px Oswald;letter-spacing:.14em;margin:0 0 12px;color:var(--ink)}
 .arena{display:grid;grid-template-columns:1fr 220px 1fr;gap:10px;align-items:center;padding:14px 40px 26px}
 .cn{display:flex;align-items:center;gap:20px}.cn.r{flex-direction:row-reverse;text-align:right}
 .oc{width:128px;height:128px;flex:none;background:radial-gradient(circle at 35% 28%,#fff 0%,var(--c) 55%,#000 130%);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);position:relative;filter:drop-shadow(0 0 14px var(--c))}
-.oc i{position:absolute;inset:3.6%;background:#0F0F12;clip-path:inherit;display:grid;place-items:center;font:700 42px Oswald;font-style:normal;color:var(--c)}
-.cn small{display:block;font:600 11px Oswald;letter-spacing:.2em;color:var(--c);margin-bottom:6px}
+.oc i{position:absolute;inset:3.6%;background:#0F0F12;clip-path:inherit;display:grid;place-items:center;font:700 42px Oswald;font-style:normal;color:var(--t,var(--c))}
+.cn small{display:block;font:600 11px Oswald;letter-spacing:.2em;color:var(--t,var(--c));margin-bottom:6px}
 .cn h1{margin:0;font:700 clamp(26px,3.6vw,46px)/1 Oswald;letter-spacing:.01em}
 .cn h1 span{display:block;font-size:.62em;font-weight:500;color:#cfd8ee;letter-spacing:.14em;margin-bottom:3px}
 .cn .rec{margin-top:8px;font:600 22px Oswald;letter-spacing:.04em}.cn .rec em{font:500 12px Inter;font-style:normal;color:var(--mute);margin-left:6px}
@@ -112,8 +112,8 @@ td:first-child{color:var(--ink);font-weight:600}
 .cn.dim .oc{filter:grayscale(.7) brightness(.7)}.cn.dim h1,.cn.dim .rec{opacity:.6}
 .wn{display:inline-block;font:700 11px Oswald;letter-spacing:.2em;color:#1a1405;padding:3px 12px;margin-bottom:8px;background:linear-gradient(#F2D675,#D4AF37 55%,#9C7A1E);clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
 .lt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.cn.r .lt{justify-content:flex-end}
-.lt span{font:600 11px Oswald;letter-spacing:.08em;padding:3px 9px;background:#ffffff0e;border:1px solid #ffffff14;border-radius:5px}.lt b{color:var(--c);font-weight:600;margin-right:4px}
-.pts{margin-top:10px;font:700 34px/1 Oswald;color:var(--c)}.pts small{display:block;font:600 10px Oswald;letter-spacing:.18em;color:var(--mute);margin-bottom:2px}
+.lt span{font:600 11px Oswald;letter-spacing:.08em;padding:3px 9px;background:#ffffff0e;border:1px solid #ffffff14;border-radius:5px}.lt b{color:var(--t,var(--c));font-weight:600;margin-right:4px}
+.pts{margin-top:10px;font:700 34px/1 Oswald;color:var(--t,var(--c))}.pts small{display:block;font:600 10px Oswald;letter-spacing:.18em;color:var(--mute);margin-bottom:2px}
 .pips{display:flex;gap:6px;justify-content:center}.pips i{width:22px;height:8px;border-radius:4px;background:#ffffff1c}.pips i.d{background:var(--gold)}.pips i.n{background:var(--red);animation:pl 1.3s infinite}
 .big{font:700 40px/1 Oswald;letter-spacing:.04em}
 .mth{font:700 26px Oswald;letter-spacing:.08em;background:linear-gradient(#F2D675,#D4AF37 55%,#9C7A1E);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -188,6 +188,9 @@ const GIFOK=/^https:\/\/(media\d*\.giphy\.com|i\.giphy\.com|media\d*\.tenor\.com
 function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 
 /* ---------- helpers ---------- */
+const WCC={Heavyweight:'#E2283C','Light Heavyweight':'#B57BFF',Middleweight:'#3A7BFF',Welterweight:'#F4F4F2',Lightweight:'#B5452B',Featherweight:'#1FB5A3',Bantamweight:'#9ACD32',Flyweight:'#fffdd0',"Women's Strawweight":'#E58CB0',"Women's Flyweight":'#E0239A',"Women's Bantamweight":'#6EC6F0'};
+const wcol=w=>WCC[w]||(String(w||'').includes('Women')?'#E58CB0':'#D4AF37'),BMFC='#1A1A1D',txc=c=>c===BMFC?'#D8D6CF':c;
+const ccol=f=>f&&f.is_bmf?BMFC:f&&f.is_champion?'#D4AF37':wcol(f&&f.announced_weight_class);
 const lastN=n=>(n||'').trim().split(/\s+/).slice(-1)[0]||'';
 const firstN=n=>(n||'').trim().split(/\s+/).slice(0,-1).join(' ');
 const ini=n=>{const p=(n||'').trim().split(/\s+/);return ((p[0]||'')[0]||'')+((p.length>1?p[p.length-1][0]:'')||'')};
@@ -363,9 +366,9 @@ function render(D){
   const days=Math.round((new Date(b.bout_date+'T12:00:00')-new Date(new Date().toDateString()))/86400000);
   const cbL=st==='live'?`<span><b><i class="dot"></i>LIVE</b> · ${curR?'ROUND '+curR+' · ':''}${esc((b.event_name||'').toUpperCase())}</span><span>UPDATES EVERY MINUTE</span>`:st==='final'?`<span><b>FINAL</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{month:'short',day:'numeric'}).toUpperCase())}</span><span>${sch} ROUNDS · ${pos(myPos)}</span>`:canc?`<span><b style="color:var(--red)">CANCELED</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{month:'short',day:'numeric'}).toUpperCase())}</span><span>OFF THE CARD</span>`:`<span><b>${pos(myPos)}</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{weekday:'short',month:'short',day:'numeric'}).toUpperCase())}</span><span>${days>0?'IN '+days+' DAY'+(days>1?'S':''):days===0?'TODAY':''} · ${sch} × 5:00</span>`;
   const win=st==='final'&&b.winner_id;
-  const side=(f,c,cls,tot,pts,id)=>{const nm=f.full_name||'',w=win&&b.winner_id===id;
+  const side=(f,c0,cls,tot,pts,id)=>{const c=ccol(f),nm=f.full_name||'',w=win&&b.winner_id===id;
     const tc=[age(f)!=null?age(f)+' YRS':null,ft(f.height_cm),f.reach_cm?rch(f.reach_cm)+' REACH':null,f.stance?f.stance.toUpperCase():null].filter(Boolean);
-    return `<div class="cn ${cls} ${win&&!w?'dim':''}" style="--c:${c}"><div class="oc"><i${f.photo_url?` style="background:#0F0F12 url('${esc(f.photo_url)}') center top/cover no-repeat"`:''}>${f.photo_url?'':esc(ini(nm))}</i></div><div>${w?'<div class="wn">WINNER</div>':'<small>'+(cls?'RIGHT':'LEFT')+' CORNER</small>'}<h1><span>${esc(firstN(nm).toUpperCase())}</span>${esc(lastN(nm).toUpperCase())}</h1><div class="rec">${esc(recOf(f))}<em>${esc(f.nationality||'')}</em></div>`+
+    return `<div class="cn ${cls} ${win&&!w?'dim':''}" style="--c:${c};--t:${txc(c)}"><div class="oc"><i${f.photo_url?` style="background:#0F0F12 url('${esc(f.photo_url)}') center top/cover no-repeat"`:''}>${f.photo_url?'':esc(ini(nm))}</i></div><div>${w?'<div class="wn">WINNER</div>':'<small>'+(cls?'RIGHT':'LEFT')+' CORNER</small>'}<h1><span>${esc(firstN(nm).toUpperCase())}</span>${esc(lastN(nm).toUpperCase())}</h1><div class="rec">${esc(recOf(f))}<em>${esc(f.nationality||'')}</em></div>`+
      (has?`<div class="lt"><span><b>SIG</b>${tot.sl}</span><span><b>TD</b>${tot.tdl}</span><span><b>KD</b>${tot.kd}</span><span><b>CTRL</b>${mmss(tot.ct)}</span><span><b>SUB</b>${tot.sb}</span></div><div class="pts"><small>FIGHT POINTS${st==='live'?' · LIVE':''}</small>${f1(pts)}</div>`:`<div class="tc">${tc.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`)+`</div></div>`};
   const pips=Array.from({length:sch},(_,i)=>{const r=i+1;return `<i class="${st==='live'?(r<curR?'d':r===curR?'n':''):''}"></i>`}).join('');
   const mid=st==='live'?`<div class="vsb"><div class="ring"><i></i></div><div class="big">${curR?'R'+curR:'R1'}</div><div class="pips">${pips}</div><div class="belt" style="background:var(--red);color:#fff"><span class="dot" style="background:#fff"></span>LIVE</div></div>`:
