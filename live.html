@@ -312,7 +312,7 @@ function renderRosterRow(slot, data){
   ` : "";
 
   return `
-    <div class="fcard ${st.cls === 'live' ? 'is-live' : ''}" data-fighter-id="${slot.fighter_id}">
+    <div class="fcard ${st.cls === 'live' ? 'is-live' : ''}" data-fighter-id="${slot.fighter_id}"${bout ? ` onclick="location.href='fight.html?bout=${bout.id}'" style="cursor:pointer"` : ""}>
       <div class="frow">
         ${fighter && fighter.photo_url
           ? `<img class="fphoto" src="${escapeHtml(fighter.photo_url)}" alt="">`

@@ -522,7 +522,7 @@ function h2h(b,cp){const A=boutStats(b,b.fighter_a),B=boutStats(b,b.fighter_b);i
   const lv=b.status==='live';return `<div class="h2h${cp?' cp':''}${lv||b.status==='completed'?' lvx':''}"><div class="h2top"><b class="h">${lab}</b><span>${note}</span></div><div class="h2nm"><div class="h">${nm(b.fighter_a)}${b.winner_id===b.fighter_a?' <em>W</em>':''}${lv?'<small class="cor r">RED CORNER</small>':''}</div><div class="h2sp"></div><div class="h" style="text-align:right">${b.winner_id===b.fighter_b?'<em>W</em> ':''}${nm(b.fighter_b)}${lv?'<small class="cor b">BLUE CORNER</small>':''}</div></div>${rows.map(line).join('')}${dbn.length?`<div class="h2note">${esc(dbn.join(' and '))}: UFC debut. No UFC fights on file to project from; stats appear once the fight starts.</div>`:''}</div>`}
 function boutTbl(b){return h2h(b,1)||'<div class="tiny dim" style="padding:8px 0">No stats on file yet.</div>'}
 const statLbl=b=>b.status==='completed'?'FINAL STATS':'LIVE STATS';
-const boutBtns=b=>`<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><button class="chip sm blue" data-a="recap" data-v="${b.id}" style="width:100%">${statLbl(b)}</button><button class="chip sm red" data-a="tape" data-v="${b.id}" style="width:100%">TALE OF THE TAPE</button></div>`
+const boutBtns=b=>`<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><button class="chip sm blue" data-a="recap" data-v="${b.id}" style="width:100%">${b.status==='scheduled'?'FIGHT PAGE':statLbl(b)}</button></div>`
 function statLeaders(){const keys={ss:['Significant strikes','ss'],td:['Takedowns','td'],ctrl:['Control time','ctrl'],kd:['Knockdowns','kd']};const k=Z.stat||'ss';
   const by={};Object.entries(Z.bst||{}).forEach(([key,v])=>{const [bid,fid]=key.split('|');const b=Z.bouts.find(x=>x.id===bid);if(b&&b.status==='completed')by[fid]=(by[fid]||0)+v[k]});
   const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,5);if(!rows.length)return '';const mx=Math.max(...rows.map(r=>r[1]))||1;
@@ -811,7 +811,7 @@ function deskMy(top){const me=myTeam(),st=standings(),cs=(Z.cur&&Z.cur.block_car
   return hero+`<div style="display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px;margin-top:24px;align-items:start"><div class="col" style="gap:18px">${stand}<div class="h" style="font-size:24px;letter-spacing:1px;margin-top:6px">MY CORNER · BY CARD</div>${cornerCards()||'<div class="mut">No fighters yet.</div>'}</div><div class="col" style="gap:18px">${live}${nextD}${winners}${po}${prog}${howItWorks()}</div></div>`}
 
 /* ---------- desktop: Fight Night, Matchup, Press Room (match the computer mockup) ---------- */
-const tapeBtn=(id,st)=>{const b=boutOf(id);return b?`<button class="chip sm red" data-a="tape" data-v="${b.id}" style="${st||''}">TALE OF THE TAPE</button>${b.status==='completed'||b.status==='live'?`<button class="chip sm blue" data-a="recap" data-v="${b.id}" style="${st||''}">${statLbl(b)}</button>`:''}`:''};
+const tapeBtn=(id,st)=>{const b=boutOf(id);return b?`<button class="chip sm blue" data-a="recap" data-v="${b.id}" style="${st||''}">${b.status==='scheduled'?'FIGHT PAGE':statLbl(b)}</button>`:''};
 const cardNo=id=>{const b=boutOf(id),cs=(Z.cur&&Z.cur.block_cards)||[];return b?cs.findIndex(c=>c.date===b.bout_date)+1:0};
 const pillS='font-size:11px;letter-spacing:1px;border-radius:999px;padding:3px 10px;display:inline-block;white-space:nowrap';
 function ownPill(id,right){const t=ownerOf(id),mt=myTeam(),mu=myMu();const al=right?'align-self:flex-end':'align-self:flex-start';
@@ -1099,10 +1099,9 @@ document.addEventListener('click',async e=>{let el=e.target.closest('[data-a]');
   else if(a==='close'){closeSheet()}
   else if(a==='addp'){addSheet(v)}
   else if(a==='fprof'){fpOpen(v)}
-  else if(a==='recap'){recapOpen(v)}
+  else if(a==='recap'||a==='tape'){location.href='fight.html?bout='+encodeURIComponent(v)}
   else if(['rcre','rcpost','rcdel','rcrep','rcsh'].includes(a)){rcAct(a,v)}
   else if(a==='rcr'){Z.rcr=+v;if(Z.sh&&Z.sh.rc){const pn=$('#pn'),t=pn.scrollTop;pn.innerHTML=recapHtml(Z.sh.rc);pn.scrollTop=t}}
-  else if(a==='tape'){Z.sh={tape:v};openSheet(tapeHtml(v));$('#sheet').classList.add('tpw')}
   else if(a==='tprof'){fpOpen(v)}
   else if(a==='bx'){Z.bx=Z.bx||[];const k=Z.bx.indexOf(v);if(k<0)Z.bx.push(v);else Z.bx.splice(k,1);render()}
   else if(a==='stat'){Z.stat=v;render()}

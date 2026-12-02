@@ -245,7 +245,7 @@ function chart(rn,RA,RB,curR){const W=Math.max(300,rn.length*100+40),H=150,mx=Ma
  rn.forEach((r,i)=>{const x=20+i*100,ha=RA[r].sl/mx*100,hb=RB[r].sl/mx*100;
   g+=`<rect x="${x}" y="${H-24-ha}" width="32" height="${ha}" rx="4" fill="#2FD6C8"/><rect x="${x+38}" y="${H-24-hb}" width="32" height="${hb}" rx="4" fill="#F2D675"/><text x="${x+16}" y="${H-28-ha}" fill="#EAF0FF" font-size="11" text-anchor="middle" font-family="Oswald">${RA[r].sl}</text><text x="${x+54}" y="${H-28-hb}" fill="#EAF0FF" font-size="11" text-anchor="middle" font-family="Oswald">${RB[r].sl}</text><text x="${x+35}" y="${H-6}" fill="#8E9BBB" font-size="11" text-anchor="middle" font-family="Oswald" letter-spacing="2">R${r}</text>`});
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}</svg>`}
-function covHtml(D,empty){const col={[D.b.fighter_a]:'var(--L)',[D.b.fighter_b]:'var(--R)'};const N=D.news||[];
+function covHtml(D,empty){const col={[D.b.fighter_a]:'var(--L)',[D.b.fighter_b]:'var(--R)'};const N=D.news||[];if(D.news===null)return `<div class="note" style="margin:0">Loading coverage…</div>`;
  const body=N.length?N.map(n=>{const who=n.who.length===1?lastN((D.fm[n.who[0]]||{}).full_name).toUpperCase():'BOTH FIGHTERS';const d=n.d?new Date(n.d).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
    return `<a class="cv" data-k="${n.chg?'chg':'fx'}" href="${esc(n.link)}" target="_blank" rel="noopener" style="--c:${n.who.length===1?col[n.who[0]]:'var(--gold)'}">${esc(n.t)}<small><em>${n.chg?'FIGHT CHANGE':esc(who)}</em>${esc(n.src)} · ${d}</small></a>`}).join(''):`<div class="note" style="margin:0">No stories matched to these fighters yet.</div>`;
  return `<div class="cf" data-cf><button class="on" data-k="all">ALL</button><button data-k="fx">FIGHTERS</button><button data-k="chg">FIGHT CHANGES</button></div><div data-cl>${body}</div><div class="note" style="margin-top:8px">${empty}</div>`}
@@ -353,11 +353,14 @@ let DATA=null,busy=false;
 async function refresh(full){
   if(busy)return;busy=true;
   try{const D=await load();if(!D){$('#root').innerHTML='<div class="empty">Fight not found.</div>';return}
-    if(full||!DATA){await loadExtras(D)}else{D.hist=DATA.hist;D.news=DATA.news;D.mine=DATA.mine;D.myLeagues=DATA.myLeagues}
-    DATA=D;const keep=document.activeElement&&document.activeElement.id==='cin'?document.activeElement.value:null,y=scrollY;render(D);if(keep!==null){const i=$('#cin');if(i){i.value=keep}}scrollTo(0,y);schedule()}
+    const first=!DATA;
+    if(first){D.hist={};D.news=null;D.mine=[]}else{D.hist=DATA.hist;D.news=DATA.news;D.mine=DATA.mine;D.myLeagues=DATA.myLeagues}
+    DATA=D;paint();schedule();
+    if(first||full){busy=false;const E={b:D.b,fm:D.fm};await loadExtras(E);D.hist=E.hist;D.news=E.news;D.mine=E.mine;D.myLeagues=E.myLeagues;paint()}}
   catch(e){console.error(e);if(!DATA)$('#root').innerHTML='<div class="empty">Could not load this fight. Pull to refresh.</div>'}
   finally{busy=false}
 }
+function paint(){if(!DATA)return;const a=document.activeElement,keep=a&&a.id==='cin'?a.value:null,y=scrollY;render(DATA);if(keep!==null){const i=$('#cin');if(i){i.value=keep;i.focus()}}scrollTo(0,y)}
 let tm=null,ch=null;
 function schedule(){clearTimeout(tm);if(DATA&&DATA.b.status==='completed')return;tm=setTimeout(()=>{if(document.hidden)return schedule();refresh(false)},15000);
   if(!ch&&DATA){let deb;const bump=()=>{clearTimeout(deb);deb=setTimeout(()=>refresh(false),1200)};
@@ -389,8 +392,8 @@ $('#back').addEventListener('click',e=>{if(history.length>1&&document.referrer&&
 (async()=>{
   if(!BID){$('#root').innerHTML='<div class="empty">No fight selected.</div>';return}
   try{const u=await CombatAuth.getUser();if(u){X.uid=u.id;const p=await CombatAuth.getProfile(u.id);X.name=(p&&p.display_name)||''}}catch(_){}
+  loadSocial().then(()=>paint()).catch(()=>{});
   await refresh(true);
-  try{await loadSocial();if(DATA)render(DATA)}catch(_){}
 })();
 </script>
 </body></html>
