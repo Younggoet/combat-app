@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Combat Fight</title>
+<meta name="theme-color" content="#0A1124">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#0A1124;--panel:#0F1A33;--panel2:#14233F;--ink:#EAF0FF;--mute:#8E9BBB;--gold:#D4AF37;--gold2:#F2D675;--gold3:#9C7A1E;--L:#2FD6C8;--R:#F2D675;--red:#FF3B4E;--line:#D4AF3755;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.4 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background-image:radial-gradient(900px 500px at 8% -5%,#2FD6C812,transparent 60%),radial-gradient(800px 500px at 100% 0,#FF3B4E12,transparent 60%)}
+.wrap{max-width:1240px;margin:0 auto;padding-bottom:48px}
+h2{font:600 15px Oswald;letter-spacing:.14em;margin:0 0 12px;color:var(--ink)}
+.top{display:flex;align-items:center;gap:14px;padding:14px 0 8px}
+.brand{font:700 24px Oswald;letter-spacing:.08em;background:linear-gradient(#F2D675,#D4AF37 55%,#9C7A1E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.crumb{color:var(--mute);font-size:13px}.crumb b{color:var(--red);font-weight:600}
+/* bout sheet */
+.strip{display:flex;gap:6px;overflow-x:auto;padding:8px 0 16px;scrollbar-width:none;align-items:flex-start}.strip::-webkit-scrollbar{display:none}
+.lb{display:none;flex:none;align-self:center;white-space:nowrap;writing-mode:vertical-rl;transform:rotate(180deg);font:600 10px Oswald;letter-spacing:.2em;color:var(--mute);padding:0 4px}
+.sc{flex:none;min-width:128px;padding:9px 18px 8px;background:linear-gradient(180deg,#14233F,#0F1A33);color:var(--mute);cursor:pointer;position:relative;
+ clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);box-shadow:inset 0 0 0 1px #1B1B20}
+.sc em{display:block;font:600 9px Oswald;font-style:normal;letter-spacing:.2em;color:var(--gold)}
+.sc b{display:block;color:var(--ink);font:600 13px/1.25 Oswald;letter-spacing:.03em}
+.sc b+b:before{content:"vs ";color:var(--mute);font:500 10px Inter}
+.sc small{display:block;margin-top:4px;font-size:9px;letter-spacing:.12em}
+.sc.on{background:linear-gradient(#F2D675,#D4AF37 55%,#9C7A1E);box-shadow:none}
+.sc.on em,.sc.on b,.sc.on small,.sc.on b+b:before{color:#1a1405}
+/* cage hero */
+.cage{margin:6px 0 20px;padding:2px;background:#1B1B20;
+ clip-path:polygon(34px 0,calc(100% - 34px) 0,100% 34px,100% calc(100% - 34px),calc(100% - 34px) 100%,34px 100%,0 calc(100% - 34px),0 34px)}
+.cg{position:relative;overflow:hidden;
+ clip-path:polygon(33px 0,calc(100% - 33px) 0,100% 33px,100% calc(100% - 33px),calc(100% - 33px) 100%,33px 100%,0 calc(100% - 33px),0 33px);
+ background:
+  repeating-linear-gradient(45deg,#ffffff07 0 1px,transparent 1px 14px),repeating-linear-gradient(-45deg,#ffffff07 0 1px,transparent 1px 14px),
+  linear-gradient(105deg,#2FD6C826 0,#2FD6C80a 38%,transparent 46% 54%,#F2D67508 62%,#F2D67526 100%),#0B1530}
+.cb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 40px 0;font:600 12px Oswald;letter-spacing:.16em;color:var(--mute)}
+.cb b{color:var(--gold2);font-weight:600}
+.arena{display:grid;grid-template-columns:1fr 220px 1fr;gap:10px;align-items:center;padding:14px 40px 26px}
+.cn{display:flex;align-items:center;gap:20px}.cn.r{flex-direction:row-reverse;text-align:right}
+.oc{width:128px;height:128px;flex:none;background:radial-gradient(circle at 35% 28%,#fff 0%,var(--c) 55%,#000 130%);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);position:relative;filter:drop-shadow(0 0 14px var(--c))}
+.oc i{position:absolute;inset:3.6%;background:#0F0F12;clip-path:inherit;display:grid;place-items:center;font:700 42px Oswald;font-style:normal;color:var(--c)}
+.cn small{display:block;font:600 11px Oswald;letter-spacing:.2em;color:var(--c);margin-bottom:6px}
+.cn h1{margin:0;font:700 clamp(26px,3.6vw,46px)/1 Oswald;letter-spacing:.01em}
+.cn h1 span{display:block;font-size:.62em;font-weight:500;color:#cfd8ee;letter-spacing:.14em;margin-bottom:3px}
+.cn .rec{margin-top:8px;font:600 22px Oswald;letter-spacing:.04em}.cn .rec em{font:500 12px Inter;font-style:normal;color:var(--mute);margin-left:6px}
+.tc{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.cn.r .tc{justify-content:flex-end}
+.tc span{font:600 11px Oswald;letter-spacing:.08em;color:var(--ink);padding:3px 9px;background:#ffffff0e;border:1px solid #ffffff14;border-radius:5px}
+.vsb{text-align:center;display:grid;gap:8px;justify-items:center}
+.ring{width:76px;height:76px;position:relative;background:radial-gradient(circle at 35% 28%,#fff 0%,var(--red) 55%,#000 130%);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);filter:drop-shadow(0 0 12px #FF3B4E88)}
+.ring i{position:absolute;inset:3.6%;background:#0F0F12;clip-path:inherit}
+.ring:after{content:"UFC";position:absolute;inset:0;display:grid;place-items:center;font:700 18px Oswald;color:var(--red)}
+.vs{font:700 38px Oswald;letter-spacing:.1em;background:linear-gradient(#F2D675,#D4AF37 55%,#9C7A1E);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.belt{font:600 11px Oswald;letter-spacing:.18em;color:#1a1405;padding:5px 14px;background:linear-gradient(#F2D675,#D4AF37 55%,#9C7A1E);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+.vsb .s{color:var(--mute);font-size:12px}
+/* odds */
+.odds{margin:0 0 22px}
+.bar{display:flex;gap:6px;height:8px}.bar span{display:block;border-radius:6px;flex:1;background:repeating-linear-gradient(135deg,#27375c 0 6px,#1c2a49 6px 12px)}
+.bl{display:flex;justify-content:space-between;margin-top:6px;font:600 12px Oswald;letter-spacing:.08em;color:var(--mute)}
+.bl em{font:500 11px Inter;font-style:normal;text-align:center}
+/* layout */
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:22px;align-items:start}
+.p{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #ffffff12;border-radius:14px;padding:16px;margin-bottom:18px}
+.p.gold{border-color:var(--line)}
+.tag{float:right;font:600 9px Oswald;letter-spacing:.14em;color:var(--mute);border:1px dashed #ffffff33;padding:2px 7px;border-radius:5px}
+/* scoreboard */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--mute);font-weight:500;text-align:center;padding:6px 4px;border-bottom:1px solid #ffffff14}
+th:first-child,td:first-child{text-align:left}
+td{padding:9px 4px;text-align:center;border-bottom:1px solid #ffffff0d;color:var(--mute)}
+td:first-child{color:var(--ink);font-weight:600}
+.note{color:var(--mute);font-size:12px;margin-top:10px}
+/* tape */
+.tp{display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr);align-items:center;gap:8px;padding:9px 0;border-top:1px solid #ffffff0d;font-size:13px}
+.tp:first-of-type{border-top:0}
+.tp>b{font-weight:600}.tp>b:last-child{text-align:right}
+.tp>span{text-align:center;color:var(--mute);font:500 10px Oswald;letter-spacing:.12em;text-transform:uppercase}
+.tp .w{color:var(--ink)}
+.sg{margin:14px 0 4px;color:var(--mute);font:600 11px Oswald;letter-spacing:.16em}
+.bars{display:grid;grid-template-columns:1fr 110px 1fr;align-items:center;gap:8px;padding:7px 0}
+.bars>div{height:8px;background:#ffffff0d;border-radius:5px;display:flex}
+.bars>div.l{justify-content:flex-end}
+.bars i{display:block;height:100%;border-radius:5px}
+.bars .v{font:600 12px Oswald;min-width:34px}
+.row{display:flex;align-items:center;gap:8px}.row.l{justify-content:flex-end}
+.bars>span{text-align:center;color:var(--mute);font:500 10px Oswald;letter-spacing:.12em;text-transform:uppercase}
+/* recent */
+.rg{margin-bottom:14px}.rg h3{margin:0 0 8px;font:600 14px Oswald;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.rg h3:before{content:"";width:10px;height:10px;background:var(--c);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.rf{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px 10px;background:#0b1630;border-radius:9px;margin-bottom:6px;font-size:13px}
+.rf .r{font:700 13px Oswald;text-align:center;border-radius:6px;padding:3px 0}
+.rf .W{background:#0E3B3C;color:#2FD6C8}.rf .Lo{background:#3a1520;color:#FF6A78}
+.rf small{display:block;color:var(--mute);font-size:11px}.rf em{font-style:normal;color:var(--mute);font-size:12px;text-align:right}
+/* poll */
+.pb{position:relative;margin-bottom:8px;border-radius:9px;overflow:hidden;background:#0b1630;border:1px solid #ffffff10;cursor:pointer}
+.pb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--c),#ffffff00);opacity:.28}
+.pb div{position:relative;display:flex;justify-content:space-between;padding:12px 14px;font:600 14px Oswald;letter-spacing:.04em}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.mini button,.rx button{font:600 11px Oswald;letter-spacing:.08em;color:var(--mute);background:#0b1630;border:1px solid #ffffff14;border-radius:999px;padding:6px 11px;cursor:pointer}
+.rx{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center}.rx span{color:var(--mute);font-size:12px;margin-left:auto}
+.fe{font-size:13px;color:var(--mute);line-height:1.45}.fe b{display:block;color:var(--ink);font:600 15px Oswald;letter-spacing:.05em;margin-bottom:2px}.fi{display:flex;gap:9px;align-items:baseline;font-size:13px;padding:5px 0}.fi i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none;transform:translateY(-1px)}.fi small{color:var(--mute)}.fr{border-top:1px solid #ffffff0d;padding:9px 0}.fr:first-of-type{border-top:0}.fr h4{margin:0 0 3px;display:flex;justify-content:space-between;font:600 14px Oswald;letter-spacing:.06em}.fr h4 span{font:400 11px Inter,sans-serif;color:var(--mute);letter-spacing:0}.cf{display:flex;gap:6px;margin:-2px 0 8px}.cf button{font:600 10px Oswald;letter-spacing:.14em;color:var(--mute);background:#ffffff0a;border:1px solid #ffffff14;border-radius:99px;padding:5px 11px;cursor:pointer}.cf button.on{color:#1a1405;background:linear-gradient(#F2D675,#D4AF37);border-color:transparent}
+.cv{display:block;padding:10px 0 10px 12px;border-top:1px solid #ffffff0d;border-left:3px solid var(--c);margin-left:0;font-size:13px;line-height:1.35;color:var(--ink)}.cv:first-of-type{border-top:0}.cv small{display:flex;gap:8px;flex-wrap:wrap;color:var(--mute);margin-top:4px;font-size:11px}.cv em{font:600 9px Oswald;font-style:normal;letter-spacing:.16em;color:var(--gold)}
+.news{padding:10px 0;border-top:1px solid #ffffff0d;font-size:13px}.news:first-of-type{border-top:0}.news small{color:var(--mute);display:block;margin-top:3px}
+.cmt{width:100%;background:#0b1630;border:1px solid #ffffff14;border-radius:9px;color:var(--ink);padding:11px 12px;font:500 14px Inter}
+.lg{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #ffffff0d;font-size:13px}.lg:first-of-type{border-top:0}.lg small{color:var(--mute);display:block}
+.take{font-size:13px;color:#cfd8ee;margin:0 0 10px}.take b{color:var(--c);font-family:Oswald;letter-spacing:.06em}
+@media(max-width:1060px){.grid{grid-template-columns:minmax(0,1fr)}.grid>.c1{order:2}.grid>.c2{order:1}.grid>.c3{order:3}}
+@media(max-width:860px){.arena{grid-template-columns:1fr 1fr;grid-template-areas:"m m" "a b";padding:12px 18px 22px;gap:18px 10px}.arena>.vsb{grid-area:m;grid-auto-flow:column;gap:14px;justify-content:center;align-items:center}.arena>.cn:first-child{grid-area:a}.arena>.cn.r{grid-area:b}.cn,.cn.r{flex-direction:column;text-align:center;gap:10px}.cn.r .tc,.tc{justify-content:center}.cb{padding:12px 20px 0;font-size:10px;flex-wrap:wrap}.oc{width:92px;height:92px}.oc i{font-size:30px}.ring{width:52px;height:52px}.vs{font-size:28px}.vsb .s{display:none}.cn .rec{font-size:18px}.tc span{font-size:10px;padding:2px 7px}}
+@media(max-width:680px){.tp,.bars{grid-template-columns:1fr 84px 1fr}}
+
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.35}}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;animation:pl 1.3s infinite}
+.sc.lv{box-shadow:inset 0 0 0 1px var(--red),0 0 14px #FF3B4E55}.sc.lv em{color:var(--red)}
+.sc small.res{color:#9fb0d4;letter-spacing:.04em;text-transform:none;font-size:10px}
+.cn.dim .oc{filter:grayscale(.7) brightness(.7)}.cn.dim h1,.cn.dim .rec{opacity:.6}
+.wn{display:inline-block;font:700 11px Oswald;letter-spacing:.2em;color:#1a1405;padding:3px 12px;margin-bottom:8px;background:linear-gradient(#F2D675,#D4AF37 55%,#9C7A1E);clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
+.lt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.cn.r .lt{justify-content:flex-end}
+.lt span{font:600 11px Oswald;letter-spacing:.08em;padding:3px 9px;background:#ffffff0e;border:1px solid #ffffff14;border-radius:5px}.lt b{color:var(--c);font-weight:600;margin-right:4px}
+.pts{margin-top:10px;font:700 34px/1 Oswald;color:var(--c)}.pts small{display:block;font:600 10px Oswald;letter-spacing:.18em;color:var(--mute);margin-bottom:2px}
+.pips{display:flex;gap:6px;justify-content:center}.pips i{width:22px;height:8px;border-radius:4px;background:#ffffff1c}.pips i.d{background:var(--gold)}.pips i.n{background:var(--red);animation:pl 1.3s infinite}
+.big{font:700 40px/1 Oswald;letter-spacing:.04em}
+.mth{font:700 26px Oswald;letter-spacing:.08em;background:linear-gradient(#F2D675,#D4AF37 55%,#9C7A1E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.share{margin:0 0 22px}.share .bar span{background:none;display:block;height:100%}
+.share .bar{height:12px;gap:4px}.share .bar span:first-child{background:var(--L);flex:var(--a)}.share .bar span:last-child{background:var(--R);flex:var(--b)}
+.hm{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hm>div{display:flex;flex-direction:column;align-items:center;min-width:0}
+.hf{display:flex;gap:12px;align-items:center;justify-content:center}
+.hf svg{width:74px;flex:none}.hf ul{list-style:none;margin:0;padding:0;font-size:12px}.hf li{padding:5px 0;color:var(--mute);display:flex;gap:8px;align-items:baseline}.hf li b{font:600 18px Oswald;color:var(--ink);min-width:26px}
+.hh{font:600 13px Oswald;letter-spacing:.1em;text-align:center;margin-bottom:8px;color:var(--c)}
+.pt td,.pt th{padding:7px 4px}.pt td:nth-child(2),.pt td:nth-child(3),.pt th:nth-child(2),.pt th:nth-child(3){text-align:right}.pt tr.tot td{color:var(--ink);font:700 15px Oswald;border-top:1px solid #ffffff22}
+.pt td:nth-child(2){color:var(--L)}.pt td:nth-child(3){color:var(--R)}
+.rtab td.lv{color:var(--red);font:700 11px Oswald;letter-spacing:.1em;animation:pl 1.3s infinite}
+.rtab td.hi{color:var(--ink);font-weight:600}
+.ev{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #ffffff0d;font-size:13px}.ev:first-of-type{border-top:0}.ev small{color:var(--mute);display:block}.ev em{font-style:normal;color:var(--mute);text-align:right;font-size:12px}
+.top a.back{color:var(--mute);font:600 12px Oswald;letter-spacing:.14em;text-decoration:none;padding:6px 12px;border:1px solid #ffffff1a;border-radius:99px}
+.chip{font:600 10px Oswald;letter-spacing:.14em;padding:4px 9px;border-radius:99px;background:#ffffff10;color:var(--gold2);border:1px solid #D4AF3755;white-space:nowrap}.chip.g{color:#2FD6C8;border-color:#2FD6C855}
+a.sc{text-decoration:none;display:block}
+.pb.on{border-color:var(--c)}.pb.off{cursor:default}
+.mini button.on,.rx button.on{color:#1a1405;background:linear-gradient(#F2D675,#D4AF37);border-color:transparent}
+.cv{text-decoration:none}a.cv:hover{background:#ffffff06}
+.empty{padding:60px 0;text-align:center;color:var(--mute)}
+.cmt-row{display:flex;gap:8px}.cmt-row button{font:600 11px Oswald;letter-spacing:.12em;color:#1a1405;background:linear-gradient(#F2D675,#D4AF37);border:0;border-radius:9px;padding:0 16px;cursor:pointer}
+.cm{padding:10px 0;border-top:1px solid #ffffff0d;font-size:13px}.cm div{display:flex;justify-content:space-between;gap:8px}.cm small{color:var(--mute)}.cm small u{cursor:pointer}.cm p{margin:4px 0 0;word-break:break-word}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#14233F;border:1px solid var(--line);border-radius:99px;padding:9px 16px;font-size:13px;display:none;z-index:50}
+</style>
+</head><body>
+<div class="wrap">
+ <div class="top"><a class="back" id="back" href="league.html">&lsaquo; BACK</a><div class="brand">COMBAT</div><div class="crumb" id="crumb"></div></div>
+ <div id="root"><div class="empty">Loading fight&hellip;</div></div>
+</div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+<script>
+const sb=CombatAuth.client,$=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dec=s=>{const t=document.createElement('textarea');t.innerHTML=s||'';return t.value};
+const f1=n=>(Math.round(n*10)/10).toFixed(1);
+const mmss=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const PTS={sl:.1,tdl:2,kd:8,ct:1/60,sb:1,rv:6,tdd:.5};
+const Q=new URLSearchParams(location.search),BID=Q.get('bout');
+const X={uid:null,name:'',picks:[],my:null,rx:[],cm:[]};
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+
+/* ---------- helpers ---------- */
+const lastN=n=>(n||'').trim().split(/\s+/).slice(-1)[0]||'';
+const firstN=n=>(n||'').trim().split(/\s+/).slice(0,-1).join(' ');
+const ini=n=>{const p=(n||'').trim().split(/\s+/);return ((p[0]||'')[0]||'')+((p.length>1?p[p.length-1][0]:'')||'')};
+const recOf=f=>{if(!f||f.pro_wins==null||f.pro_losses==null)return '—';return f.pro_wins+'-'+f.pro_losses+(f.pro_draws?'-'+f.pro_draws:'')};
+const ft=cm=>{if(!cm)return null;const i=Math.round(cm/2.54);return Math.floor(i/12)+"'"+(i%12)+'"'};
+const rch=cm=>cm?Math.round(cm/2.54)+'"':null;
+const age=f=>f&&(f.age_years!=null?f.age_years:f.date_of_birth?Math.floor((Date.now()-new Date(f.date_of_birth))/31557600000):null);
+const fdate=(d,o)=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',o||{month:'short',day:'numeric'}):'';
+const wcShort=w=>({'Flyweight':'FLY','Bantamweight':'BW','Featherweight':'FW','Lightweight':'LW','Welterweight':'WW','Middleweight':'MW','Light Heavyweight':'LHW','Heavyweight':'HW',"Women's Strawweight":'W-SW',"Women's Flyweight":'W-FLY',"Women's Bantamweight":'W-BW','Strawweight':'SW'})[w]||(w||'').toUpperCase();
+const mth=m=>{m=(m||'').toLowerCase();return /ko|tko/.test(m)?'KO/TKO':/sub/.test(m)?'SUB':/dec/.test(m)?'DEC':(m||'').toUpperCase()||'FINAL'};
+const mapRow=m=>m?{sl:m.sig_strikes_landed||0,sa:m.sig_strikes_attempted||0,tl:m.total_strikes_landed||0,hd:m.head_strikes||0,bd:m.body_strikes||0,lg:m.leg_strikes||0,ds:m.distance_strikes||0,cl:m.clinch_strikes||0,gr:m.ground_strikes||0,kd:m.knockdowns||0,tdl:m.takedowns_landed||0,tda:m.takedowns_attempted||0,ct:m.control_time_seconds||0,sb:m.submission_attempts||0,rv:m.reversals||0}:null;
+const ZERO={sl:0,sa:0,tl:0,hd:0,bd:0,lg:0,ds:0,cl:0,gr:0,kd:0,tdl:0,tda:0,ct:0,sb:0,rv:0};
+const addRows=(a,b)=>{const o={};for(const k in ZERO)o[k]=(a[k]||0)+(b[k]||0);return o};
+function points(me,op){const tdd=Math.max(0,(op.tda||0)-(op.tdl||0));const rows=[['Sig. strikes landed',me.sl*PTS.sl],['Takedowns',me.tdl*PTS.tdl],['Knockdowns',me.kd*PTS.kd],['Control time',me.ct*PTS.ct],['Submission attempts',me.sb*PTS.sb],['Reversals',me.rv*PTS.rv],['Takedown defense',tdd*PTS.tdd]];return{rows,total:rows.reduce((a,r)=>a+r[1],0)}}
+const CHG=/confirm|replac|steps in|step in|pulled|pulls out|out of|withdraw|moved|postpone|cancel|new opponent|booked|weigh|misses weight|injur|scrapped|rescheduled|added to/i;
+
+/* ---------- data ---------- */
+async function load(){
+  const {data:b}=await sb.from('bouts').select('*').eq('id',BID).maybeSingle();
+  if(!b)return null;
+  const D={b,fm:{}};
+  const {data:card}=await sb.from('bouts').select('id,fighter_a,fighter_b,status,winner_id,method,end_round,weight_class,bout_order,is_title_fight').eq('event_name',b.event_name).eq('bout_date',b.bout_date);
+  D.card=(card||[]).sort((x,y)=>((x.bout_order||99)-(y.bout_order||99)));
+  const ids=[...new Set(D.card.flatMap(c=>[c.fighter_a,c.fighter_b]).concat([b.fighter_a,b.fighter_b]))];
+  const {data:fs}=await sb.from('fighters').select('*').in('id',ids);(fs||[]).forEach(f=>D.fm[f.id]=f);
+  const {data:pf}=await sb.from('performances').select('id,fighter_id,fantasy_points').eq('bout_id',BID);
+  D.pm={};(pf||[]).forEach(p=>D.pm[p.fighter_id]=p.id);
+  D.R={};D.tot=null;
+  const pids=Object.values(D.pm);
+  if(pids.length){
+    const {data:ms}=await sb.from('mma_stats').select('*').in('performance_id',pids);
+    const raw={};(ms||[]).forEach(m=>{const i=m.performance_id===D.pm[b.fighter_a]?0:m.performance_id===D.pm[b.fighter_b]?1:-1;if(i<0||m.round_number==null)return;(raw[m.round_number]=raw[m.round_number]||[null,null])[i]=mapRow(m)});
+    Object.keys(raw).forEach(r=>{if(+r>0)D.R[r]=[raw[r][0]||{...ZERO},raw[r][1]||{...ZERO}]});
+    if(raw[0])D.tot=[raw[0][0]||{...ZERO},raw[0][1]||{...ZERO}];
+  }
+  return D;
+}
+async function loadExtras(D){
+  const b=D.b,ids=[b.fighter_a,b.fighter_b];
+  // recent fights
+  D.hist={};
+  await Promise.all(ids.map(async id=>{
+    const {data:pf}=await sb.from('performances').select('bout_id,bout_date,result,method,end_round').eq('fighter_id',id).order('bout_date',{ascending:false}).limit(12);
+    const rows=(pf||[]).filter(r=>r.bout_id&&r.bout_id!==BID&&r.result);
+    const bids=rows.map(r=>r.bout_id);let bm={};
+    if(bids.length){const {data:bb}=await sb.from('bouts').select('id,event_name,fighter_a,fighter_b').in('id',bids);(bb||[]).forEach(x=>bm[x.id]=x)}
+    const oids=[...new Set(rows.map(r=>{const x=bm[r.bout_id];return x?(x.fighter_a===id?x.fighter_b:x.fighter_a):null}).filter(o=>o&&!D.fm[o]))];
+    if(oids.length){const {data:oo}=await sb.from('fighters').select('id,full_name').in('id',oids);(oo||[]).forEach(o=>D.fm[o.id]=o)}
+    const seen=new Set();
+    D.hist[id]=rows.map(r=>{const x=bm[r.bout_id]||{},o=x.fighter_a===id?x.fighter_b:x.fighter_a;return{res:r.result,opp:(D.fm[o]||{}).full_name||'',ev:x.event_name,date:r.bout_date,m:mth(r.method),rd:r.end_round}}).filter(r=>{const k=r.date+r.opp;if(seen.has(k))return false;seen.add(k);return true}).slice(0,5);
+  }));
+  // news
+  try{
+    const {data:nf}=await sb.from('news_item_fighters').select('news_item_id,fighter_id').in('fighter_id',ids);
+    const nids=[...new Set((nf||[]).map(x=>x.news_item_id))];
+    if(nids.length){
+      const {data:ni}=await sb.from('news_items').select('id,title,source,pub_date,link').in('id',nids).order('pub_date',{ascending:false}).limit(14);
+      D.news=(ni||[]).map(n=>{const who=(nf||[]).filter(x=>x.news_item_id===n.id).map(x=>x.fighter_id);const t=dec(n.title);return{t,src:n.source,d:n.pub_date,link:n.link,who,chg:CHG.test(t)}});
+    }else D.news=[];
+  }catch(e){D.news=[]}
+  // my leagues
+  D.mine=[];
+  if(X.uid){try{
+    const {data:tm}=await sb.from('teams').select('id,name,league_id,leagues(name)').eq('owner_user_id',X.uid);
+    const tids=(tm||[]).map(t=>t.id);
+    if(tids.length){const {data:ro}=await sb.from('cr_rosters').select('team_id,fighter_id').in('team_id',tids).in('fighter_id',ids);D.mine=(ro||[]).map(r=>{const t=tm.find(x=>x.id===r.team_id);return{fid:r.fighter_id,team:t.name,league:(t.leagues||{}).name}})}
+    D.myLeagues=(tm||[]).length;
+  }catch(e){}}
+}
+async function loadSocial(){
+  const [c,r,p]=await Promise.all([
+    sb.from('fight_comments').select('id,user_id,display_name,body,created_at').eq('bout_id',BID).order('created_at',{ascending:false}).limit(100),
+    sb.from('fight_reactions').select('user_id,reaction').eq('bout_id',BID).eq('target_type','bout').eq('target_id',BID),
+    sb.from('fight_picks').select('user_id,fighter_id,method').eq('bout_id',BID).limit(5000)]);
+  X.cm=c.data||[];X.rx=r.data||[];X.picks=p.data||[];X.my=X.picks.find(x=>x.user_id===X.uid)||null;
+}
+
+/* ---------- pieces ---------- */
+function dual(n,a,b,u,fmt){const m=Math.max(a,b)||1,F=fmt||(v=>v);return `<div class="bars"><div class="l"><i style="width:${a/m*100}%;background:${a>=b?'var(--L)':'#2FD6C855'}"></i></div><span>${n}</span><div><i style="width:${b/m*100}%;background:${b>=a?'var(--R)':'#F2D67555'}"></i></div></div><div class="bars" style="padding:0 0 4px;margin-top:-4px"><b class="v" style="text-align:left">${F(a)}${u||''}</b><span></span><b class="v" style="text-align:right">${F(b)}${u||''}</b></div>`}
+function silo(hh,bb,ll,mxz,name){const fc=v=>v?`rgba(226,40,60,${(.3+.7*v/mxz).toFixed(2)})`:'#2A2A31',tt=(hh+bb+ll)||1,pc=v=>Math.round(v/tt*100)+'%',ST='stroke="#3A3A42" stroke-width="1.5" stroke-linejoin="round"';
+ const lab=(y,n,v)=>`<text x="112" y="${y}" fill="#B8B5AE" font-size="10" font-family="Oswald,Impact,sans-serif">${n}</text><text x="112" y="${y+15}" fill="#fff" font-size="15" font-weight="700" font-family="Oswald,Impact,sans-serif">${v}</text><text x="112" y="${y+27}" fill="#8C8982" font-size="10">${pc(v)}</text>`;
+ return `<svg viewBox="0 0 160 300" role="img" aria-label="${esc(name)} took ${hh} head, ${bb} body and ${ll} leg strikes" style="width:100%;max-width:190px;height:auto"><rect x="0" y="0" width="160" height="300" rx="12" fill="#0C1630" stroke="#1F2D52"/><path d="M39 30 C39 12 71 12 71 30 L70 44 C67 56 43 56 40 44 Z" fill="${fc(hh)}" ${ST}/><path d="M44 54 L66 54 L70 66 L40 66 Z" fill="#2A2A31" ${ST}/><path d="M14 76 Q30 64 44 64 L66 64 Q80 64 96 76 L90 102 Q85 126 77 148 L33 148 Q25 126 20 102 Z" fill="${fc(bb)}" ${ST}/><path d="M55 74 L55 146 M40 100 Q55 108 70 100 M42 118 L68 118 M44 134 L66 134" fill="none" stroke="#14141A" stroke-width="1.5" stroke-opacity=".7"/><circle cx="14" cy="82" r="11" fill="#2A2A31" ${ST}/><circle cx="96" cy="82" r="11" fill="#2A2A31" ${ST}/><path d="M5 88 Q-1 108 6 126 L18 126 Q25 108 21 90 Z" fill="#2A2A31" ${ST}/><path d="M6 126 Q2 146 9 162 L19 162 Q23 144 18 126 Z" fill="#2A2A31" ${ST}/><circle cx="14" cy="170" r="9" fill="#2A2A31" ${ST}/><path d="M105 88 Q111 108 104 126 L92 126 Q85 108 89 90 Z" fill="#2A2A31" ${ST}/><path d="M104 126 Q108 146 101 162 L91 162 Q87 144 92 126 Z" fill="#2A2A31" ${ST}/><circle cx="96" cy="170" r="9" fill="#2A2A31" ${ST}/><path d="M28 172 Q20 206 31 238 L35 290 L50 290 L53 238 Q60 206 55 174 Z" fill="${fc(ll)}" ${ST}/><path d="M82 172 Q90 206 79 238 L75 290 L60 290 L57 238 Q50 206 55 174 Z" fill="${fc(ll)}" ${ST}/><path d="M33 146 L77 146 L85 190 L57 196 L55 186 L53 196 L25 190 Z" fill="#1B1B22" ${ST}/><path d="M33 146 L77 146" stroke="#E8C93A" stroke-width="3" stroke-opacity=".8"/>${lab(34,'Head',hh)}${lab(98,'Body',bb)}${lab(206,'Legs',ll)}</svg>`}
+function chart(rn,RA,RB,curR){const W=Math.max(300,rn.length*100+40),H=150,mx=Math.max(1,...rn.map(r=>RA[r].sl),...rn.map(r=>RB[r].sl));let g='';
+ rn.forEach((r,i)=>{const x=20+i*100,ha=RA[r].sl/mx*100,hb=RB[r].sl/mx*100;
+  g+=`<rect x="${x}" y="${H-24-ha}" width="32" height="${ha}" rx="4" fill="#2FD6C8"/><rect x="${x+38}" y="${H-24-hb}" width="32" height="${hb}" rx="4" fill="#F2D675"/><text x="${x+16}" y="${H-28-ha}" fill="#EAF0FF" font-size="11" text-anchor="middle" font-family="Oswald">${RA[r].sl}</text><text x="${x+54}" y="${H-28-hb}" fill="#EAF0FF" font-size="11" text-anchor="middle" font-family="Oswald">${RB[r].sl}</text><text x="${x+35}" y="${H-6}" fill="#8E9BBB" font-size="11" text-anchor="middle" font-family="Oswald" letter-spacing="2">R${r}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}</svg>`}
+function covHtml(D,empty){const col={[D.b.fighter_a]:'var(--L)',[D.b.fighter_b]:'var(--R)'};const N=D.news||[];
+ const body=N.length?N.map(n=>{const who=n.who.length===1?lastN((D.fm[n.who[0]]||{}).full_name).toUpperCase():'BOTH FIGHTERS';const d=n.d?new Date(n.d).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+   return `<a class="cv" data-k="${n.chg?'chg':'fx'}" href="${esc(n.link)}" target="_blank" rel="noopener" style="--c:${n.who.length===1?col[n.who[0]]:'var(--gold)'}">${esc(n.t)}<small><em>${n.chg?'FIGHT CHANGE':esc(who)}</em>${esc(n.src)} · ${d}</small></a>`}).join(''):`<div class="note" style="margin:0">No stories matched to these fighters yet.</div>`;
+ return `<div class="cf" data-cf><button class="on" data-k="all">ALL</button><button data-k="fx">FIGHTERS</button><button data-k="chg">FIGHT CHANGES</button></div><div data-cl>${body}</div><div class="note" style="margin-top:8px">${empty}</div>`}
+function feedHtml(D,st,A,B,names){const col=['var(--L)','var(--R)'],rn=Object.keys(D.R).map(Number).sort((a,b)=>a-b);let o='';
+ if(st==='final'){const w=D.b.winner_id;o+=`<div class="fr"><h4>FIGHT ENDS</h4><div class="fi" style="--c:var(--gold)"><i></i><div>${w?`<b>${esc(lastN(D.fm[w].full_name))}</b> wins by ${esc(mth(D.b.method))}`:`<b>${esc(mth(D.b.method))}</b>`}<small>${D.b.end_round?' · round '+D.b.end_round:''}${D.b.end_time?' at '+esc(D.b.end_time):''}</small></div></div></div>`}
+ const block=(label,right,x)=>{const ev=[];x.forEach((m,i)=>{if(m.kd)ev.push([i,'knockdown',m.kd+(m.kd>1?' knockdowns':' knockdown')]);if(m.sb)ev.push([i,'submission attempt',m.sb+(m.sb>1?' attempts':' attempt')]);if(m.tdl)ev.push([i,'takedown',m.tdl+(m.tdl>1?' takedowns':' takedown')+(m.ct?', '+mmss(m.ct)+' control':'')]);if(m.rv)ev.push([i,'reversal',m.rv+(m.rv>1?' reversals':' reversal')])});
+  return `<div class="fr"><h4>${label}<span>${right}</span></h4>${ev.length?ev.map(e=>`<div class="fi" style="--c:${col[e[0]]}"><i></i><div><b>${esc(names[e[0]])}</b> ${e[1]}<small> · ${e[2]}</small></div></div>`).join(''):'<div class="fe">Strikes only, no takedowns or knockdowns.</div>'}</div>`};
+ if(rn.length)rn.slice().reverse().forEach(r=>{o+=block('ROUND '+r,`${esc(names[0])} ${D.R[r][0].sl} · ${esc(names[1])} ${D.R[r][1].sl} sig. strikes`,D.R[r])});
+ else o+=block('FIGHT TOTALS',`${esc(names[0])} ${A.sl} · ${esc(names[1])} ${B.sl} sig. strikes`,[A,B]);
+ return o}
+function tapeRows(D){const a=D.fm[D.b.fighter_a]||{},b=D.fm[D.b.fighter_b]||{};
+ const fin=f=>f&&f.finishes!=null&&f.pro_wins&&f.finishes<=f.pro_wins?f.finishes+' of '+f.pro_wins:null;
+ const rows=[[recOf(a),'Pro record',recOf(b)],[age(a),'Age',age(b)],[ft(a.height_cm),'Height',ft(b.height_cm)],[rch(a.reach_cm),'Reach',rch(b.reach_cm)],[a.stance,'Stance',b.stance],[a.team,'Team',b.team],[fin(a),'Wins by finish',fin(b)]];
+ return rows.filter(r=>r[0]!=null||r[2]!=null).map(r=>`<div class="tp"><b>${esc(r[0]==null?'—':r[0])}</b><span>${r[1]}</span><b>${esc(r[2]==null?'—':r[2])}</b></div>`).join('')}
+function perFight(D){const a=D.fm[D.b.fighter_a]||{},b=D.fm[D.b.fighter_b]||{};if(a.avg_sig_strikes==null&&b.avg_sig_strikes==null)return '';
+ const n=v=>v==null?0:Number(v);const rows=[['Sig. strikes landed',n(a.avg_sig_strikes),n(b.avg_sig_strikes),''],['Knockdowns',n(a.avg_knockdowns),n(b.avg_knockdowns),''],['Takedowns',n(a.avg_takedowns),n(b.avg_takedowns),''],['Control time',n(a.avg_control_seconds)/60,n(b.avg_control_seconds)/60,' min'],['Submission attempts',n(a.avg_sub_attempts),n(b.avg_sub_attempts),'']];
+ return `<div class="sg">PER FIGHT · OUR FIGHT DATA</div>`+rows.map(r=>dual(r[0],+r[1].toFixed(2),+r[2].toFixed(2),r[3])).join('')}
+function recentHtml(D){const col=[ 'var(--L)','var(--R)'];return [D.b.fighter_a,D.b.fighter_b].map((id,i)=>{const H=D.hist[id]||[];return `<div class="rg" style="--c:${col[i]}"><h3>${esc(lastN((D.fm[id]||{}).full_name))}</h3>${H.length?H.map(r=>`<div class="rf"><span class="r ${r.res==='win'?'W':r.res==='loss'?'Lo':''}">${({win:'W',loss:'L',draw:'D',no_contest:'NC'})[r.res]||r.res}</span><div>${esc(r.opp)}<small>${esc(r.ev||'')} · ${fdate(r.date,{month:'short',day:'numeric',year:'numeric'})}</small></div><em>${esc(r.m)}${r.rd?' R'+r.rd:''}</em></div>`).join(''):'<div class="note" style="margin:0">No fights on file.</div>'}</div>`}).join('')}
+function cardLeft(D,st){const rows=D.card.filter(c=>c.id!==BID&&c.status==='completed'&&c.winner_id);
+ if(!rows.length)return '';
+ const mc=c=>{const w=D.fm[c.winner_id]||{},l=D.fm[c.winner_id===c.fighter_a?c.fighter_b:c.fighter_a]||{};return `<a class="ev" style="color:inherit;text-decoration:none" href="fight.html?bout=${c.id}"><div><b>${esc(lastN(w.full_name))}</b> def. ${esc(lastN(l.full_name))}<small>${esc(c.weight_class||'')}</small></div><em>${esc(mth(c.method))}${c.end_round?'<br>R'+c.end_round:''}</em></a>`};
+ return `<div class="p"><h2>${st==='final'?'CARD RESULTS':'ALSO ON THIS CARD'}</h2>${rows.map(mc).join('')}</div>`}
+function pollHtml(D,st){
+ const open=st==='up',a=D.b.fighter_a,b=D.b.fighter_b,P=X.picks,na=P.filter(p=>p.fighter_id===a).length,nb=P.filter(p=>p.fighter_id===b).length,tot=na+nb,pc=n=>tot?Math.round(n/tot*100):0;
+ const row=(id,n,c)=>`<div class="pb ${open?'':'off'} ${X.my&&X.my.fighter_id===id?'on':''}" style="--c:${c}" ${open?`data-pick="${id}"`:''}><i style="width:${pc(n)}%"></i><div><span>${esc(lastN((D.fm[id]||{}).full_name))}</span><span>${tot?pc(n)+'%':'—'}</span></div></div>`;
+ const ms=[['ko','KO/TKO'],['sub','SUBMISSION'],['dec','DECISION']];
+ return `<div class="p gold"><h2>${open?'WHO WINS?':st==='live'?'FAN CALL':'WHAT FANS CALLED'}</h2>${row(a,na,'var(--L)')}${row(b,nb,'var(--R)')}`+
+  (open?`<div class="note" style="margin:6px 0">How does it end?</div><div class="mini">${ms.map(m=>`<button data-meth="${m[0]}" class="${X.my&&X.my.method===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`:`<div class="note">${tot?tot+' fan call'+(tot>1?'s':'')+'. Voting closed at the first bell.':'Voting closed at the first bell.'}</div>`)+
+  `${X.uid||!open?'':'<div class="note">Sign in to make your call.</div>'}${reactHtml()}</div>`}
+function reactHtml(){const R=[['fire','🔥'],['like','👍'],['wow','😮'],['ouch','🤕']];const cnt=k=>X.rx.filter(x=>x.reaction===k).length,mine=k=>X.rx.some(x=>x.user_id===X.uid&&x.reaction===k);
+ return `<div class="rx">${R.map(r=>`<button data-rx="${r[0]}" class="${mine(r[0])?'on':''}">${r[1]} ${cnt(r[0])}</button>`).join('')}<button data-share>SHARE</button><span>${X.cm.length} comment${X.cm.length===1?'':'s'}</span></div>`}
+function commentsHtml(st){return `<div class="p"><h2>${st==='live'?'LIVE CHAT':'COMMENTS'}</h2>`+(X.uid?`<div class="cmt-row"><input class="cmt" id="cin" maxlength="1000" placeholder="${st==='live'?'Talk fight night':st==='final'?'Add your take':'Make your call'}"><button data-post>POST</button></div>`:'<div class="note" style="margin:0 0 8px"><a href="login.html" style="color:var(--gold2)">Sign in</a> to join the conversation.</div>')+
+  (X.cm.length?X.cm.map(c=>`<div class="cm"><div><b>${esc(c.display_name)}</b><small>${ago(c.created_at)}${c.user_id===X.uid?` · <u data-cdel="${c.id}">Delete</u>`:X.uid?` · <u data-crep="${c.id}">Report</u>`:''}</small></div><p>${esc(c.body)}</p></div>`).join(''):'<div class="note">Be the first to comment.</div>')+`<div class="note" style="margin-top:10px">Public to everyone on Combat.</div></div>`}
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/60000));return m<1?'now':m<60?m+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
+function mineHtml(D,st,pts){if(!X.uid)return '';
+ const ids=[D.b.fighter_a,D.b.fighter_b];
+ const rows=ids.map((id,i)=>{const r=D.mine.filter(m=>m.fid===id),nm=lastN((D.fm[id]||{}).full_name);
+  return `<div class="lg"><div>${esc(nm)}<small>${r.length?'Rostered in '+r.length+' of your league'+(r.length>1?'s':'')+': '+esc(r.map(x=>x.league||x.team).join(', ')):'Not on your teams'}</small></div>${r.length?`<span class="chip">${st==='up'?'ON YOUR TEAM':f1(pts[i])+' PTS'}</span>`:`<span class="chip g">${st==='up'?'FREE AGENT?':'—'}</span>`}</div>`}).join('');
+ return `<div class="p"><h2>${st==='up'?'IN YOUR LEAGUES':'YOUR TEAM'}</h2>${rows}</div>`}
+function oddsBar(D){const a=D.b.fighter_a_moneyline,b=D.b.fighter_b_moneyline,L=lastN((D.fm[D.b.fighter_a]||{}).full_name).toUpperCase(),Rr=lastN((D.fm[D.b.fighter_b]||{}).full_name).toUpperCase();
+ const imp=m=>m==null?null:m<0?(-m)/((-m)+100):100/(m+100);const pa=imp(a),pb=imp(b);
+ if(pa==null||pb==null)return `<section class="odds"><div class="bar"><span></span><span></span></div><div class="bl"><span>${esc(L)} —</span><em>Win probability appears here when odds are connected</em><span>— ${esc(Rr)}</span></div></section>`;
+ const s=pa+pb,x=Math.round(pa/s*100);
+ return `<section class="share odds"><div class="bar" style="--a:${x};--b:${100-x}"><span></span><span></span></div><div class="bl"><span>${esc(L)} ${x}%</span><em>Win probability from the betting line</em><span>${100-x}% ${esc(Rr)}</span></div></section>`}
+
+/* ---------- page ---------- */
+function render(D){
+  const b=D.b,st=b.status==='completed'?'final':b.status==='live'?'live':'up';
+  const fa=D.fm[b.fighter_a]||{},fb=D.fm[b.fighter_b]||{},names=[lastN(fa.full_name),lastN(fb.full_name)];
+  const sch=Math.max(b.scheduled_rounds||((b.is_title_fight||b.bout_order===1)?5:3),b.end_round||0,...Object.keys(D.R).map(Number));
+  const rn=Object.keys(D.R).map(Number).sort((x,y)=>x-y),curR=rn.length?rn[rn.length-1]:0,hasR=rn.length>0;
+  const RA={},RB={};rn.forEach(r=>{RA[r]=D.R[r][0];RB[r]=D.R[r][1]});
+  let A=ZERO,B=ZERO;
+  if(D.tot){A=D.tot[0];B=D.tot[1]}else if(hasR){A=rn.reduce((s,r)=>addRows(s,RA[r]),ZERO);B=rn.reduce((s,r)=>addRows(s,RB[r]),ZERO)}
+  const pa=points(A,B),pb=points(B,A),has=st!=='up'&&(hasR||D.tot);
+  document.title=names.join(' vs ')+' · Combat';
+  $('#crumb').innerHTML=`${esc(b.event_name||'')} / <b>${st==='live'?'LIVE':st==='final'?'FINAL':'UPCOMING'}</b> / ${esc(names[0])} vs ${esc(names[1])}`;
+  // strip
+  const pos=i=>i===0?'MAIN EVENT':i===1?'CO-MAIN':'FIGHT '+(i+1);
+  const strip=`<div class="lb">${esc((b.event_name||'').toUpperCase())} · ${D.card.length} FIGHTS</div>`+D.card.map((c,i)=>{const on=c.id===BID,lv=c.status==='live',w=c.winner_id&&D.fm[c.winner_id]?lastN(D.fm[c.winner_id].full_name):'';
+   const sm=lv?'<small><span class="dot"></span>LIVE</small>':c.status==='completed'?`<small class="res">${esc(w||'—')} · ${esc(mth(c.method))}${c.end_round?' R'+c.end_round:''}</small>`:`<small>${c.is_title_fight?'TITLE · '+(c.weight_class?wcShort(c.weight_class):''):wcShort(c.weight_class)}</small>`;
+   return `<a class="sc ${on?'on':''} ${lv?'lv':''}" href="fight.html?bout=${c.id}"><em>${pos(i)}</em><b>${esc(lastN((D.fm[c.fighter_a]||{}).full_name))}</b><b>${esc(lastN((D.fm[c.fighter_b]||{}).full_name))}</b>${sm}</a>`}).join('');
+  const myPos=Math.max(0,D.card.findIndex(c=>c.id===BID));
+  // hero
+  const days=Math.round((new Date(b.bout_date+'T12:00:00')-new Date(new Date().toDateString()))/86400000);
+  const cbL=st==='live'?`<span><b><i class="dot"></i>LIVE</b> · ${curR?'ROUND '+curR+' · ':''}${esc((b.event_name||'').toUpperCase())}</span><span>UPDATES EVERY MINUTE</span>`:st==='final'?`<span><b>FINAL</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{month:'short',day:'numeric'}).toUpperCase())}</span><span>${sch} ROUNDS · ${pos(myPos)}</span>`:`<span><b>${pos(myPos)}</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{weekday:'short',month:'short',day:'numeric'}).toUpperCase())}</span><span>${days>0?'IN '+days+' DAY'+(days>1?'S':''):days===0?'TODAY':''} · ${sch} × 5:00</span>`;
+  const win=st==='final'&&b.winner_id;
+  const side=(f,c,cls,tot,pts,id)=>{const nm=f.full_name||'',w=win&&b.winner_id===id;
+    const tc=[age(f)!=null?age(f)+' YRS':null,ft(f.height_cm),f.reach_cm?rch(f.reach_cm)+' REACH':null,f.stance?f.stance.toUpperCase():null].filter(Boolean);
+    return `<div class="cn ${cls} ${win&&!w?'dim':''}" style="--c:${c}"><div class="oc"><i>${esc(ini(nm))}</i></div><div>${w?'<div class="wn">WINNER</div>':'<small>'+(cls?'RIGHT':'LEFT')+' CORNER</small>'}<h1><span>${esc(firstN(nm).toUpperCase())}</span>${esc(lastN(nm).toUpperCase())}</h1><div class="rec">${esc(recOf(f))}<em>${esc(f.nationality||'')}</em></div>`+
+     (has?`<div class="lt"><span><b>SIG</b>${tot.sl}</span><span><b>TD</b>${tot.tdl}</span><span><b>KD</b>${tot.kd}</span><span><b>CTRL</b>${mmss(tot.ct)}</span><span><b>SUB</b>${tot.sb}</span></div><div class="pts"><small>FIGHT POINTS${st==='live'?' · LIVE':''}</small>${f1(pts)}</div>`:`<div class="tc">${tc.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`)+`</div></div>`};
+  const pips=Array.from({length:sch},(_,i)=>{const r=i+1;return `<i class="${st==='live'?(r<curR?'d':r===curR?'n':''):''}"></i>`}).join('');
+  const mid=st==='live'?`<div class="vsb"><div class="ring"><i></i></div><div class="big">${curR?'R'+curR:'R1'}</div><div class="pips">${pips}</div><div class="belt" style="background:var(--red);color:#fff"><span class="dot" style="background:#fff"></span>LIVE</div></div>`:
+    st==='final'?`<div class="vsb"><div class="ring"><i></i></div><div class="mth">${esc(mth(b.method))}</div><div class="s" style="font-size:14px;color:var(--ink)">${b.end_round?'ROUND '+b.end_round:''}${b.end_time?' · '+esc(b.end_time):''}</div>${b.method_detail?`<div class="s">${esc(b.method_detail)}</div>`:''}<div class="belt">FINAL</div></div>`:
+    `<div class="vsb"><div class="ring"><i></i></div><div class="vs">VS</div><div class="belt">${b.is_title_fight?'TITLE FIGHT':esc((b.weight_class||'').toUpperCase())}</div><div class="s">${esc(b.event_name||'')}</div></div>`;
+  const hero=`<section class="cage"><div class="cg"><div class="cb">${cbL}</div><div class="arena">${side(fa,'var(--L)','',A,pa.total,b.fighter_a)}${mid}${side(fb,'var(--R)','r',B,pb.total,b.fighter_b)}</div></div></section>`;
+  let share='';
+  if(has&&A.sl+B.sl>0){const sh=Math.round(A.sl/(A.sl+B.sl)*100);share=`<section class="share"><div class="bar" style="--a:${A.sl};--b:${B.sl}"><span></span><span></span></div><div class="bl"><span>${esc(names[0].toUpperCase())} ${sh}%</span><em>Share of significant strikes landed</em><span>${100-sh}% ${esc(names[1].toUpperCase())}</span></div></section>`}
+  else if(st==='up')share=oddsBar(D);
+  // round table
+  const rcols=Array.from({length:sch},(_,i)=>i+1);
+  const rcell=(RX,i)=>rn.includes(i)?`<td${st==='live'&&i===curR?' class="hi"':''}>${RX[i].sl}</td>`:(st==='live'&&i===curR+1?'<td class="lv">●</td>':'<td>–</td>');
+  const rtab=st==='up'?`<div class="p"><span class="tag">LIVE ON FIGHT NIGHT</span><h2>ROUND BY ROUND</h2><table><tr><th>Fighter</th>${rcols.map(i=>`<th>${i}</th>`).join('')}<th>Result</th></tr><tr><td>${esc(names[0])}</td>${rcols.map(()=>'<td>–</td>').join('')}<td>–</td></tr><tr><td>${esc(names[1])}</td>${rcols.map(()=>'<td>–</td>').join('')}<td>–</td></tr></table><div class="note">Sig. strikes, takedowns and knockdowns fill in each round. The result and method land here when it ends.</div></div>`:
+    `<div class="p"><span class="tag">${st==='live'?'LIVE':'FINAL'}</span><h2>ROUND BY ROUND</h2>${hasR?`<table class="rtab"><tr><th>Sig. strikes</th>${rcols.map(i=>`<th>${i}</th>`).join('')}<th>Tot</th></tr><tr><td>${esc(names[0])}</td>${rcols.map(i=>rcell(RA,i)).join('')}<td class="hi">${A.sl}</td></tr><tr><td>${esc(names[1])}</td>${rcols.map(i=>rcell(RB,i)).join('')}<td class="hi">${B.sl}</td></tr></table><div class="note">${st==='live'?'Rounds fill in as they are scored.':esc(b.method_detail||'')}</div>`:'<div class="note" style="margin:0">Round-by-round stats are not available for this fight. Full-fight totals are shown.</div>'}</div>`;
+  const ptsP=has?`<div class="p gold"><h2>FIGHT POINTS</h2><table class="pt"><tr><th></th><th>${esc(names[0].slice(0,3).toUpperCase())}</th><th>${esc(names[1].slice(0,3).toUpperCase())}</th></tr>${pa.rows.map((r,i)=>`<tr><td>${r[0]}</td><td>${f1(r[1])}</td><td>${f1(pb.rows[i][1])}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${f1(pa.total)}</td><td>${f1(pb.total)}</td></tr></table><div class="note">Standard scoring. Updates with every stat${st==='live'?', live':''}.</div></div>`:'';
+  const c1=rtab+ptsP+(st==='up'?`<div class="p"><h2>RECENT FIGHTS</h2>${recentHtml(D)}</div>`:cardLeft(D,st));
+  // center
+  const tapeP=`<div class="p gold"><h2>TALE OF THE TAPE</h2>${tapeRows(D)}${st==='up'?perFight(D):''}</div>`;
+  let c2;
+  if(st==='up')c2=tapeP;
+  else{const MXZ=Math.max(1,A.hd,A.bd,A.lg,B.hd,B.bd,B.lg),hasT=A.hd+A.bd+A.lg+B.hd+B.bd+B.lg>0;
+   c2=`<div class="p gold"><span class="tag">${st==='live'?(curR?'THROUGH ROUND '+curR:'LIVE'):'WHOLE FIGHT'}</span><h2>FIGHT STATS</h2>${A.sl+B.sl+A.tl+B.tl+A.tdl+B.tdl+A.kd+B.kd===0?'<div class="note" style="margin:0">Stats appear here as soon as the first numbers come in.</div>':dual('Sig. strikes landed',A.sl,B.sl)+(A.sa&&B.sa?dual('Sig. strike accuracy',Math.round(A.sl/A.sa*100),Math.round(B.sl/B.sa*100),'%'):'')+dual('Total strikes',A.tl,B.tl)+dual('Knockdowns',A.kd,B.kd)+dual('Takedowns',A.tdl,B.tdl)+dual('Control time',A.ct/60,B.ct/60,' min',f1)+dual('Submission attempts',A.sb,B.sb)+dual('Reversals',A.rv,B.rv)}</div>`+
+   (hasT?`<div class="p"><h2>STRIKES TAKEN</h2><div class="hm"><div><div class="hh" style="--c:var(--L)">${esc(names[0].toUpperCase())}</div>${silo(B.hd,B.bd,B.lg,MXZ,names[0])}</div><div><div class="hh" style="--c:var(--R)">${esc(names[1].toUpperCase())}</div>${silo(A.hd,A.bd,A.lg,MXZ,names[1])}</div></div><div class="note">Darker red means more strikes landed on that area. Percent is share of strikes that fighter took.</div>${A.ds+B.ds+A.cl+B.cl+A.gr+B.gr?`<div class="sg">POSITION</div>${dual('Distance',A.ds,B.ds)}${dual('Clinch',A.cl,B.cl)}${dual('Ground',A.gr,B.gr)}`:''}</div>`:'')+
+   (hasR?`<div class="p"><h2>MOMENTUM BY ROUND</h2>${chart(rn,RA,RB,curR)}<div class="note"><span style="color:var(--L)">■</span> ${esc(names[0])} &nbsp; <span style="color:var(--R)">■</span> ${esc(names[1])} · sig. strikes landed each round</div></div>`:'')+tapeP}
+  const feedP=st==='up'?`<div class="p"><h2>FIGHT FEED</h2><div class="fe"><b>Waiting for the first bell</b>Knockdowns, takedowns, submissions and every round's totals post here as the fight happens.</div></div>`:
+    `<div class="p gold"><h2>FIGHT FEED</h2>${has?feedHtml(D,st,A,B,names):'<div class="fe"><b>Waiting for the first numbers</b>Stats post here as the fight is scored.</div>'}<div class="note">Built from the official round-by-round stats, so it shows each round, not the exact second.</div></div>`;
+  const covP=`<div class="p"><h2>COVERAGE</h2>${covHtml(D,st==='up'?'Opponent changes, weight misses, injuries, moved dates and fight-week news post here as the news sync finds them. Each item is matched to the fighters in this fight.':st==='live'?'Fight-night news and injury updates post here as they happen.':'Results, post-fight reaction, bonuses and what is next for each fighter post here as they come in.')}</div>`;
+  const c3=feedP+covP+pollHtml(D,st)+mineHtml(D,st,[pa.total,pb.total])+commentsHtml(st);
+  $('#root').innerHTML=`<div class="strip">${strip}</div>${hero}${share}<div class="grid"><div class="c1">${c1}</div><div class="c2">${c2}</div><div class="c3">${c3}</div></div>`;
+  const cur=$('.strip .sc.on');if(cur&&!render.scrolled){cur.scrollIntoView({inline:'center',block:'nearest'});render.scrolled=1}
+}
+
+/* ---------- boot + live ---------- */
+let DATA=null,busy=false;
+async function refresh(full){
+  if(busy)return;busy=true;
+  try{const D=await load();if(!D){$('#root').innerHTML='<div class="empty">Fight not found.</div>';return}
+    if(full||!DATA){await loadExtras(D)}else{D.hist=DATA.hist;D.news=DATA.news;D.mine=DATA.mine;D.myLeagues=DATA.myLeagues}
+    DATA=D;const keep=document.activeElement&&document.activeElement.id==='cin'?document.activeElement.value:null,y=scrollY;render(D);if(keep!==null){const i=$('#cin');if(i){i.value=keep}}scrollTo(0,y);schedule()}
+  catch(e){console.error(e);if(!DATA)$('#root').innerHTML='<div class="empty">Could not load this fight. Pull to refresh.</div>'}
+  finally{busy=false}
+}
+let tm=null,ch=null;
+function schedule(){clearTimeout(tm);if(DATA&&DATA.b.status==='completed')return;tm=setTimeout(()=>{if(document.hidden)return schedule();refresh(false)},15000);
+  if(!ch&&DATA){let deb;const bump=()=>{clearTimeout(deb);deb=setTimeout(()=>refresh(false),1200)};
+   ch=sb.channel('fight-'+BID).on('postgres_changes',{event:'*',schema:'public',table:'bouts',filter:'id=eq.'+BID},bump).on('postgres_changes',{event:'*',schema:'public',table:'mma_stats'},bump).subscribe()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DATA&&DATA.b.status!=='completed')refresh(false)});
+
+/* ---------- actions ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target;
+  const cf=t.closest('[data-cf] button');if(cf){const w=cf.closest('.p');w.querySelectorAll('[data-cf] button').forEach(x=>x.classList.toggle('on',x===cf));w.querySelectorAll('[data-cl] .cv').forEach(a=>a.style.display=cf.dataset.k==='all'||a.dataset.k===cf.dataset.k?'':'none');return}
+  if(!DATA)return;const b=DATA.b;
+  const pk=t.closest('[data-pick]'),me=t.closest('[data-meth]');
+  if((pk||me)&&b.status==='scheduled'){if(!X.uid)return toast('Sign in to make your call');
+    const cur=X.my||{fighter_id:null,method:null};const row={bout_id:BID,user_id:X.uid,fighter_id:pk?pk.dataset.pick:cur.fighter_id,method:me?(cur.method===me.dataset.meth?null:me.dataset.meth):cur.method};
+    if(!row.fighter_id)return toast('Pick a fighter first');
+    X.picks=X.picks.filter(p=>p.user_id!==X.uid).concat([row]);X.my=row;render(DATA);
+    const {error}=await sb.from('fight_picks').upsert({...row,updated_at:new Date().toISOString()},{onConflict:'bout_id,user_id'});if(error){toast("Couldn't save your call");loadSocial().then(()=>render(DATA))}return}
+  const rx=t.closest('[data-rx]');if(rx){if(!X.uid)return toast('Sign in to react');const k=rx.dataset.rx,had=X.rx.some(x=>x.user_id===X.uid&&x.reaction===k);
+    if(had){X.rx=X.rx.filter(x=>!(x.user_id===X.uid&&x.reaction===k));render(DATA);await sb.from('fight_reactions').delete().match({user_id:X.uid,target_type:'bout',target_id:BID,reaction:k})}
+    else{X.rx.push({user_id:X.uid,reaction:k});render(DATA);const {error}=await sb.from('fight_reactions').insert({bout_id:BID,target_type:'bout',target_id:BID,reaction:k});if(error){X.rx=X.rx.filter(x=>!(x.user_id===X.uid&&x.reaction===k));render(DATA)}}return}
+  if(t.closest('[data-post]')){const el=$('#cin'),v=((el&&el.value)||'').trim();if(!v)return;const {data,error}=await sb.from('fight_comments').insert({bout_id:BID,display_name:(X.name||'Fan').slice(0,40),body:v.slice(0,1000)}).select('id,user_id,display_name,body,created_at').single();if(!error&&data){X.cm.unshift(data);render(DATA)}else toast("Couldn't post");return}
+  const cd=t.closest('[data-cdel]');if(cd){X.cm=X.cm.filter(c=>c.id!==cd.dataset.cdel);render(DATA);await sb.from('fight_comments').delete().eq('id',cd.dataset.cdel);return}
+  const cr=t.closest('[data-crep]');if(cr){await sb.from('fight_comment_reports').insert({comment_id:cr.dataset.crep,reason:'reported'});toast('Reported. Thanks.');return}
+  if(t.closest('[data-share]')){const f=DATA.fm,w=b.winner_id?f[b.winner_id].full_name:'',l=b.winner_id?f[b.winner_id===b.fighter_a?b.fighter_b:b.fighter_a].full_name:'',txt=w?w+' def. '+l+' ('+mth(b.method)+')':lastN(f[b.fighter_a].full_name)+' vs '+lastN(f[b.fighter_b].full_name);let ch='copy';
+    try{if(navigator.share){await navigator.share({title:'Combat fight',text:txt,url:location.href});ch='native'}else{await navigator.clipboard.writeText(txt+' '+location.href);toast('Copied')}}catch(_){return}sb.from('fight_shares').insert({bout_id:BID,channel:ch})}
+});
+$('#back').addEventListener('click',e=>{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){e.preventDefault();history.back()}});
+
+(async()=>{
+  if(!BID){$('#root').innerHTML='<div class="empty">No fight selected.</div>';return}
+  try{const u=await CombatAuth.getUser();if(u){X.uid=u.id;const p=await CombatAuth.getProfile(u.id);X.name=(p&&p.display_name)||''}}catch(_){}
+  await refresh(true);
+  try{await loadSocial();if(DATA)render(DATA)}catch(_){}
+})();
+</script>
+</body></html>
