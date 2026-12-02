@@ -173,7 +173,7 @@ const mapRow=m=>m?{sl:m.sig_strikes_landed||0,sa:m.sig_strikes_attempted||0,tl:m
 const ZERO={sl:0,sa:0,tl:0,hd:0,bd:0,lg:0,ds:0,cl:0,gr:0,kd:0,tdl:0,tda:0,ct:0,sb:0,rv:0};
 const addRows=(a,b)=>{const o={};for(const k in ZERO)o[k]=(a[k]||0)+(b[k]||0);return o};
 function points(me,op){const tdd=Math.max(0,(op.tda||0)-(op.tdl||0));const rows=[['Sig. strikes landed',me.sl*PTS.sl],['Takedowns',me.tdl*PTS.tdl],['Knockdowns',me.kd*PTS.kd],['Control time',me.ct*PTS.ct],['Submission attempts',me.sb*PTS.sb],['Reversals',me.rv*PTS.rv],['Takedown defense',tdd*PTS.tdd]];return{rows,total:rows.reduce((a,r)=>a+r[1],0)}}
-const CHG=/confirm|replac|steps in|step in|pulled|pulls out|out of|withdraw|moved|postpone|cancel|new opponent|booked|weigh|misses weight|injur|scrapped|rescheduled|added to/i;
+const CHG=/pulled out|pulls out|withdraw|forced out|replaced|replacement|steps in|step in|opponent change|new opponent|moved to|postpone|cancel|weigh-in|weigh in|misses weight|missed weight|injur|booked|rescheduled|short notice|short-notice|rumors? of/i;
 
 /* ---------- data ---------- */
 async function load(){
@@ -208,14 +208,14 @@ async function loadExtras(D){
     const oids=[...new Set(rows.map(r=>{const x=bm[r.bout_id];return x?(x.fighter_a===id?x.fighter_b:x.fighter_a):null}).filter(o=>o&&!D.fm[o]))];
     if(oids.length){const {data:oo}=await sb.from('fighters').select('id,full_name').in('id',oids);(oo||[]).forEach(o=>D.fm[o.id]=o)}
     const seen=new Set();
-    D.hist[id]=rows.map(r=>{const x=bm[r.bout_id]||{},o=x.fighter_a===id?x.fighter_b:x.fighter_a;return{res:r.result,opp:(D.fm[o]||{}).full_name||'',ev:x.event_name,date:r.bout_date,m:mth(r.method),rd:r.end_round}}).filter(r=>{const k=r.date+r.opp;if(seen.has(k))return false;seen.add(k);return true}).slice(0,5);
+    D.hist[id]=rows.map(r=>{const x=bm[r.bout_id]||{},o=x.fighter_a===id?x.fighter_b:x.fighter_a;return{res:r.result,opp:(D.fm[o]||{}).full_name||'',ev:x.event_name,date:r.bout_date,m:r.method?mth(r.method):'',rd:r.end_round}}).filter(r=>{const k=r.date+r.opp;if(seen.has(k))return false;seen.add(k);return true}).slice(0,5);
   }));
   // news
   try{
     const {data:nf}=await sb.from('news_item_fighters').select('news_item_id,fighter_id').in('fighter_id',ids);
     const nids=[...new Set((nf||[]).map(x=>x.news_item_id))];
     if(nids.length){
-      const {data:ni}=await sb.from('news_items').select('id,title,source,pub_date,link').in('id',nids).order('pub_date',{ascending:false}).limit(14);
+      const {data:ni}=await sb.from('news_items').select('id,title,source,pub_date,link').in('id',nids).order('pub_date',{ascending:false}).limit(8);
       D.news=(ni||[]).map(n=>{const who=(nf||[]).filter(x=>x.news_item_id===n.id).map(x=>x.fighter_id);const t=dec(n.title);return{t,src:n.source,d:n.pub_date,link:n.link,who,chg:CHG.test(t)}});
     }else D.news=[];
   }catch(e){D.news=[]}
@@ -283,7 +283,7 @@ const ago=t=>{const m=Math.max(0,Math.round((Date.now()-new Date(t))/60000));ret
 function mineHtml(D,st,pts){if(!X.uid)return '';
  const ids=[D.b.fighter_a,D.b.fighter_b];
  const rows=ids.map((id,i)=>{const r=D.mine.filter(m=>m.fid===id),nm=lastN((D.fm[id]||{}).full_name);
-  return `<div class="lg"><div>${esc(nm)}<small>${r.length?'Rostered in '+r.length+' of your league'+(r.length>1?'s':'')+': '+esc(r.map(x=>x.league||x.team).join(', ')):'Not on your teams'}</small></div>${r.length?`<span class="chip">${st==='up'?'ON YOUR TEAM':f1(pts[i])+' PTS'}</span>`:`<span class="chip g">${st==='up'?'FREE AGENT?':'—'}</span>`}</div>`}).join('');
+  return `<div class="lg"><div>${esc(nm)}<small>${r.length?'Rostered in '+r.length+' of your league'+(r.length>1?'s':'')+': '+esc(r.map(x=>x.league||x.team).join(', ')):'Not on your teams'}</small></div>${r.length?`<span class="chip">${st==='up'?'ON YOUR TEAM':f1(pts[i])+' PTS'}</span>`:''}</div>`}).join('');
  return `<div class="p"><h2>${st==='up'?'IN YOUR LEAGUES':'YOUR TEAM'}</h2>${rows}</div>`}
 function oddsBar(D){const a=D.b.fighter_a_moneyline,b=D.b.fighter_b_moneyline,L=lastN((D.fm[D.b.fighter_a]||{}).full_name).toUpperCase(),Rr=lastN((D.fm[D.b.fighter_b]||{}).full_name).toUpperCase();
  const imp=m=>m==null?null:m<0?(-m)/((-m)+100):100/(m+100);const pa=imp(a),pb=imp(b);
@@ -302,7 +302,7 @@ function render(D){
   if(D.tot){A=D.tot[0];B=D.tot[1]}else if(hasR){A=rn.reduce((s,r)=>addRows(s,RA[r]),ZERO);B=rn.reduce((s,r)=>addRows(s,RB[r]),ZERO)}
   const pa=points(A,B),pb=points(B,A),has=st!=='up'&&(hasR||D.tot);
   document.title=names.join(' vs ')+' · Combat';
-  $('#crumb').innerHTML=`${esc(b.event_name||'')} / <b>${st==='live'?'LIVE':st==='final'?'FINAL':'UPCOMING'}</b> / ${esc(names[0])} vs ${esc(names[1])}`;
+  $('#crumb').innerHTML=`<b>${st==='live'?'LIVE':st==='final'?'FINAL':'UPCOMING'}</b> / ${esc(names[0])} vs ${esc(names[1])}`;
   // strip
   const pos=i=>i===0?'MAIN EVENT':i===1?'CO-MAIN':'FIGHT '+(i+1);
   const strip=`<div class="lb">${esc((b.event_name||'').toUpperCase())} · ${D.card.length} FIGHTS</div>`+D.card.map((c,i)=>{const on=c.id===BID,lv=c.status==='live',w=c.winner_id&&D.fm[c.winner_id]?lastN(D.fm[c.winner_id].full_name):'';
