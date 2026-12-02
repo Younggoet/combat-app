@@ -412,6 +412,11 @@ async function loadSeason(){
   const {data:b}=await sb.from('bouts').select('id,event_name,bout_date,status,fighter_a,fighter_b,winner_id,method,is_title_fight,scheduled_rounds,bout_order,end_round,end_time,weight_class,method_detail').in('event_name',names).neq('status','cancelled');
   const dates=new Set((Z.cur.block_cards||[]).map(c=>c.date));
   Z.bouts=(b||[]).filter(x=>dates.has(x.bout_date));
+  try{const {data:cbd}=await sb.from('bouts').select('id,event_name,bout_date,fighter_a,fighter_b').in('event_name',names).eq('status','cancelled');
+    const live=new Set(Z.bouts.flatMap(x=>[x.fighter_a,x.fighter_b]));
+    Z.cbouts=(cbd||[]).filter(x=>dates.has(x.bout_date));
+    Z.warn=[];for(const x of Z.cbouts)for(const fid of [x.fighter_a,x.fighter_b]){if(live.has(fid))continue;const r=Z.ros.find(q=>q.fighter_id===fid&&q.block_no===cb());if(r)Z.warn.push({fid,team:r.team_id,bout:x.id})}
+  }catch(_){Z.warn=[]}
   Z.perf={};
   Z.bst={};
   if(Z.bouts.length){const {data:pf}=await sb.from('performances').select('id,bout_id,fighter_id,fantasy_points,fouls').in('bout_id',Z.bouts.map(x=>x.id));(pf||[]).forEach(x=>{const bb=Z.bouts.find(y=>y.id===x.bout_id);Z.perf[x.fighter_id]=(Z.perf[x.fighter_id]||0)+Number(x.fantasy_points||0)+finB(bb,x.fighter_id)});
@@ -1020,6 +1025,9 @@ function render(){navSave();const v=Z.v;try{document.body.dataset.sp=((v==='crea
   {$('#app').innerHTML=v==='boot'?sBoot():v==='signin'?sSignin():v==='name'?sName():v==='home'?sHome():v==='create'?sCreate():v==='league'?sLeague():v==='lobby'?sLobby():v==='join'?sJoin():'';const cf=$('#cfeed');if(cf)cf.scrollTop=cf.scrollHeight}
   const n=$('#cln');if(n)n.addEventListener('input',()=>{Z.c.name=n.value});
   const u=$('#un');if(u)u.addEventListener('input',()=>{Z.dn=u.value});
+  try{if(v==='league'&&Z.warn&&Z.warn.length&&Z.cbouts){const me=myTeam(),mine=me?Z.warn.filter(w=>w.team===me.id):[];const el=$('#app');
+    if(el&&mine.length&&!el.querySelector('#cwarn')){const d=document.createElement('div');d.id='cwarn';d.style.cssText='margin:10px 12px;padding:12px 14px;border:1px solid #E2283C;border-left:4px solid #E2283C;border-radius:10px;background:#1a0d10;color:#F4F4F2;font-size:13px;line-height:1.4';
+      d.innerHTML='<div style="font-family:Oswald,sans-serif;letter-spacing:.12em;color:#E2283C;font-size:12px;margin-bottom:4px">FIGHT CANCELLED</div>'+mine.map(w=>'<div><b>'+esc(fnm(w.fid))+'</b> is not fighting. His bout was cancelled, so he scores 0 this card. <a href="fight.html?bout='+w.bout+'" style="color:#D4AF37">See the fight page</a></div>').join('')+'<div style="margin-top:6px;opacity:.7">You can swap him for a free agent until the card starts.</div>';el.prepend(d)}}}catch(e){}
   trView();
 }
 function go(v){Z.v=v;Z.err='';Z.conf=null;render();scrollTo(0,0)}
