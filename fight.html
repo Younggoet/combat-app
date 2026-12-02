@@ -181,7 +181,7 @@ async function load(){
   if(!b)return null;
   const D={b,fm:{}};
   const {data:card}=await sb.from('bouts').select('id,fighter_a,fighter_b,status,winner_id,method,end_round,weight_class,bout_order,is_title_fight').eq('event_name',b.event_name).eq('bout_date',b.bout_date);
-  D.card=(card||[]).sort((x,y)=>((x.bout_order||99)-(y.bout_order||99)));
+  D.card=(card||[]).sort((x,y)=>(((x.status==='cancelled')-(y.status==='cancelled'))||((x.bout_order||98)-(y.bout_order||98))));
   const ids=[...new Set(D.card.flatMap(c=>[c.fighter_a,c.fighter_b]).concat([b.fighter_a,b.fighter_b]))];
   const {data:fs}=await sb.from('fighters').select('*').in('id',ids);(fs||[]).forEach(f=>D.fm[f.id]=f);
   const {data:pf}=await sb.from('performances').select('id,fighter_id,fantasy_points').eq('bout_id',BID);
@@ -269,7 +269,7 @@ function cardLeft(D,st){const rows=D.card.filter(c=>c.id!==BID&&c.status==='comp
  const mc=c=>{const w=D.fm[c.winner_id]||{},l=D.fm[c.winner_id===c.fighter_a?c.fighter_b:c.fighter_a]||{};return `<a class="ev" style="color:inherit;text-decoration:none" href="fight.html?bout=${c.id}"><div><b>${esc(lastN(w.full_name))}</b> def. ${esc(lastN(l.full_name))}<small>${esc(c.weight_class||'')}</small></div><em>${esc(mth(c.method))}${c.end_round?'<br>R'+c.end_round:''}</em></a>`};
  return `<div class="p"><h2>${st==='final'?'CARD RESULTS':'ALSO ON THIS CARD'}</h2>${rows.map(mc).join('')}</div>`}
 function pollHtml(D,st){
- const open=st==='up',a=D.b.fighter_a,b=D.b.fighter_b,P=X.picks,na=P.filter(p=>p.fighter_id===a).length,nb=P.filter(p=>p.fighter_id===b).length,tot=na+nb,pc=n=>tot?Math.round(n/tot*100):0;
+ const open=st==='up'&&D.b.status!=='cancelled',a=D.b.fighter_a,b=D.b.fighter_b,P=X.picks,na=P.filter(p=>p.fighter_id===a).length,nb=P.filter(p=>p.fighter_id===b).length,tot=na+nb,pc=n=>tot?Math.round(n/tot*100):0;
  const row=(id,n,c)=>`<div class="pb ${open?'':'off'} ${X.my&&X.my.fighter_id===id?'on':''}" style="--c:${c}" ${open?`data-pick="${id}"`:''}><i style="width:${pc(n)}%"></i><div><span>${esc(lastN((D.fm[id]||{}).full_name))}</span><span>${tot?pc(n)+'%':'—'}</span></div></div>`;
  const ms=[['ko','KO/TKO'],['sub','SUBMISSION'],['dec','DECISION']];
  return `<div class="p gold"><h2>${open?'WHO WINS?':st==='live'?'FAN CALL':'WHAT FANS CALLED'}</h2>${row(a,na,'var(--L)')}${row(b,nb,'var(--R)')}`+
@@ -304,27 +304,27 @@ function render(D){
   document.title=names.join(' vs ')+' · Combat';
   $('#crumb').innerHTML=`<b>${st==='live'?'LIVE':st==='final'?'FINAL':'UPCOMING'}</b> / ${esc(names[0])} vs ${esc(names[1])}`;
   // strip
-  const pos=i=>i===0?'MAIN EVENT':i===1?'CO-MAIN':'FIGHT '+(i+1);
-  const strip=`<div class="lb">${esc((b.event_name||'').toUpperCase())} · ${D.card.length} FIGHTS</div>`+D.card.map((c,i)=>{const on=c.id===BID,lv=c.status==='live',w=c.winner_id&&D.fm[c.winner_id]?lastN(D.fm[c.winner_id].full_name):'';
-   const sm=lv?'<small><span class="dot"></span>LIVE</small>':c.status==='completed'?`<small class="res">${esc(w||'—')} · ${esc(mth(c.method))}${c.end_round?' R'+c.end_round:''}</small>`:`<small>${c.is_title_fight?'TITLE · '+(c.weight_class?wcShort(c.weight_class):''):wcShort(c.weight_class)}</small>`;
-   return `<a class="sc ${on?'on':''} ${lv?'lv':''}" href="fight.html?bout=${c.id}"><em>${pos(i)}</em><b>${esc(lastN((D.fm[c.fighter_a]||{}).full_name))}</b><b>${esc(lastN((D.fm[c.fighter_b]||{}).full_name))}</b>${sm}</a>`}).join('');
-  const myPos=Math.max(0,D.card.findIndex(c=>c.id===BID));
+  const pos=i=>i===0?'MAIN EVENT':i===1?'CO-MAIN':'FIGHT '+(i+1);const live0=D.card.filter(c=>c.status!=='cancelled');
+  const strip=`<div class="lb">${esc((b.event_name||'').toUpperCase())} · ${live0.length} FIGHTS</div>`+D.card.map((c,i)=>{const on=c.id===BID,lv=c.status==='live',w=c.winner_id&&D.fm[c.winner_id]?lastN(D.fm[c.winner_id].full_name):'';
+   const cx=c.status==='cancelled',sm=cx?'<small>CANCELED</small>':lv?'<small><span class="dot"></span>LIVE</small>':c.status==='completed'?`<small class="res">${esc(w||'—')} · ${esc(mth(c.method))}${c.end_round?' R'+c.end_round:''}</small>`:`<small>${c.is_title_fight?'TITLE · '+(c.weight_class?wcShort(c.weight_class):''):wcShort(c.weight_class)}</small>`;
+   const pi=live0.findIndex(z=>z.id===c.id);return `<a class="sc ${on?'on':''} ${lv?'lv':''}" style="${cx&&!on?'opacity:.45':''}" href="fight.html?bout=${c.id}"><em>${cx?'OFF CARD':pos(pi)}</em><b>${esc(lastN((D.fm[c.fighter_a]||{}).full_name))}</b><b>${esc(lastN((D.fm[c.fighter_b]||{}).full_name))}</b>${sm}</a>`}).join('');
+  const myPos=Math.max(0,live0.findIndex(c=>c.id===BID));
   // hero
   const days=Math.round((new Date(b.bout_date+'T12:00:00')-new Date(new Date().toDateString()))/86400000);
-  const cbL=st==='live'?`<span><b><i class="dot"></i>LIVE</b> · ${curR?'ROUND '+curR+' · ':''}${esc((b.event_name||'').toUpperCase())}</span><span>UPDATES EVERY MINUTE</span>`:st==='final'?`<span><b>FINAL</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{month:'short',day:'numeric'}).toUpperCase())}</span><span>${sch} ROUNDS · ${pos(myPos)}</span>`:`<span><b>${pos(myPos)}</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{weekday:'short',month:'short',day:'numeric'}).toUpperCase())}</span><span>${days>0?'IN '+days+' DAY'+(days>1?'S':''):days===0?'TODAY':''} · ${sch} × 5:00</span>`;
-  const win=st==='final'&&b.winner_id;
+  const cbL=st==='live'?`<span><b><i class="dot"></i>LIVE</b> · ${curR?'ROUND '+curR+' · ':''}${esc((b.event_name||'').toUpperCase())}</span><span>UPDATES EVERY MINUTE</span>`:st==='final'?`<span><b>FINAL</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{month:'short',day:'numeric'}).toUpperCase())}</span><span>${sch} ROUNDS · ${pos(myPos)}</span>`:canc?`<span><b style="color:var(--red)">CANCELED</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{month:'short',day:'numeric'}).toUpperCase())}</span><span>OFF THE CARD</span>`:`<span><b>${pos(myPos)}</b> · ${esc((b.event_name||'').toUpperCase())} · ${esc(fdate(b.bout_date,{weekday:'short',month:'short',day:'numeric'}).toUpperCase())}</span><span>${days>0?'IN '+days+' DAY'+(days>1?'S':''):days===0?'TODAY':''} · ${sch} × 5:00</span>`;
+  const canc=b.status==='cancelled',win=st==='final'&&b.winner_id;
   const side=(f,c,cls,tot,pts,id)=>{const nm=f.full_name||'',w=win&&b.winner_id===id;
     const tc=[age(f)!=null?age(f)+' YRS':null,ft(f.height_cm),f.reach_cm?rch(f.reach_cm)+' REACH':null,f.stance?f.stance.toUpperCase():null].filter(Boolean);
-    return `<div class="cn ${cls} ${win&&!w?'dim':''}" style="--c:${c}"><div class="oc"><i>${esc(ini(nm))}</i></div><div>${w?'<div class="wn">WINNER</div>':'<small>'+(cls?'RIGHT':'LEFT')+' CORNER</small>'}<h1><span>${esc(firstN(nm).toUpperCase())}</span>${esc(lastN(nm).toUpperCase())}</h1><div class="rec">${esc(recOf(f))}<em>${esc(f.nationality||'')}</em></div>`+
+    return `<div class="cn ${cls} ${win&&!w?'dim':''}" style="--c:${c}"><div class="oc"><i${f.photo_url?` style="background:#0F0F12 url('${esc(f.photo_url)}') center top/cover no-repeat"`:''}>${f.photo_url?'':esc(ini(nm))}</i></div><div>${w?'<div class="wn">WINNER</div>':'<small>'+(cls?'RIGHT':'LEFT')+' CORNER</small>'}<h1><span>${esc(firstN(nm).toUpperCase())}</span>${esc(lastN(nm).toUpperCase())}</h1><div class="rec">${esc(recOf(f))}<em>${esc(f.nationality||'')}</em></div>`+
      (has?`<div class="lt"><span><b>SIG</b>${tot.sl}</span><span><b>TD</b>${tot.tdl}</span><span><b>KD</b>${tot.kd}</span><span><b>CTRL</b>${mmss(tot.ct)}</span><span><b>SUB</b>${tot.sb}</span></div><div class="pts"><small>FIGHT POINTS${st==='live'?' · LIVE':''}</small>${f1(pts)}</div>`:`<div class="tc">${tc.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`)+`</div></div>`};
   const pips=Array.from({length:sch},(_,i)=>{const r=i+1;return `<i class="${st==='live'?(r<curR?'d':r===curR?'n':''):''}"></i>`}).join('');
   const mid=st==='live'?`<div class="vsb"><div class="ring"><i></i></div><div class="big">${curR?'R'+curR:'R1'}</div><div class="pips">${pips}</div><div class="belt" style="background:var(--red);color:#fff"><span class="dot" style="background:#fff"></span>LIVE</div></div>`:
     st==='final'?`<div class="vsb"><div class="ring"><i></i></div><div class="mth">${esc(mth(b.method))}</div><div class="s" style="font-size:14px;color:var(--ink)">${b.end_round?'ROUND '+b.end_round:''}${b.end_time?' · '+esc(b.end_time):''}</div>${b.method_detail?`<div class="s">${esc(b.method_detail)}</div>`:''}<div class="belt">FINAL</div></div>`:
-    `<div class="vsb"><div class="ring"><i></i></div><div class="vs">VS</div><div class="belt">${b.is_title_fight?'TITLE FIGHT':esc((b.weight_class||'').toUpperCase())}</div><div class="s">${esc(b.event_name||'')}</div></div>`;
+    `<div class="vsb"><div class="ring"><i></i></div><div class="vs">VS</div>${canc?'<div class="belt" style="background:var(--red);color:#fff">CANCELED</div>':`<div class="belt">${b.is_title_fight?'TITLE FIGHT':esc((b.weight_class||'').toUpperCase())}</div>`}<div class="s">${esc(b.event_name||'')}</div></div>`;
   const hero=`<section class="cage"><div class="cg"><div class="cb">${cbL}</div><div class="arena">${side(fa,'var(--L)','',A,pa.total,b.fighter_a)}${mid}${side(fb,'var(--R)','r',B,pb.total,b.fighter_b)}</div></div></section>`;
   let share='';
   if(has&&A.sl+B.sl>0){const sh=Math.round(A.sl/(A.sl+B.sl)*100);share=`<section class="share"><div class="bar" style="--a:${A.sl};--b:${B.sl}"><span></span><span></span></div><div class="bl"><span>${esc(names[0].toUpperCase())} ${sh}%</span><em>Share of significant strikes landed</em><span>${100-sh}% ${esc(names[1].toUpperCase())}</span></div></section>`}
-  else if(st==='up')share=oddsBar(D);
+  else if(st==='up'&&!canc)share=oddsBar(D);
   // round table
   const rcols=Array.from({length:sch},(_,i)=>i+1);
   const rcell=(RX,i)=>rn.includes(i)?`<td${st==='live'&&i===curR?' class="hi"':''}>${RX[i].sl}</td>`:(st==='live'&&i===curR+1?'<td class="lv">●</td>':'<td>–</td>');
@@ -373,7 +373,7 @@ document.addEventListener('click',async e=>{
   const cf=t.closest('[data-cf] button');if(cf){const w=cf.closest('.p');w.querySelectorAll('[data-cf] button').forEach(x=>x.classList.toggle('on',x===cf));w.querySelectorAll('[data-cl] .cv').forEach(a=>a.style.display=cf.dataset.k==='all'||a.dataset.k===cf.dataset.k?'':'none');return}
   if(!DATA)return;const b=DATA.b;
   const pk=t.closest('[data-pick]'),me=t.closest('[data-meth]');
-  if((pk||me)&&b.status==='scheduled'){if(!X.uid)return toast('Sign in to make your call');
+  if((pk||me)&&!['live','completed','cancelled'].includes(b.status)){if(!X.uid)return toast('Sign in to make your call');
     const cur=X.my||{fighter_id:null,method:null};const row={bout_id:BID,user_id:X.uid,fighter_id:pk?pk.dataset.pick:cur.fighter_id,method:me?(cur.method===me.dataset.meth?null:me.dataset.meth):cur.method};
     if(!row.fighter_id)return toast('Pick a fighter first');
     X.picks=X.picks.filter(p=>p.user_id!==X.uid).concat([row]);X.my=row;render(DATA);

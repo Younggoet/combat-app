@@ -20,3 +20,12 @@ create policy "fight_picks update own" on public.fight_picks for update to authe
   with check (user_id = (select auth.uid()) and exists (select 1 from public.bouts b where b.id = bout_id and b.status = 'scheduled'));
 create policy "fight_picks delete own" on public.fight_picks for delete to authenticated
   using (user_id = (select auth.uid()));
+
+-- Picks stay open for any bout that has not started or been canceled (statuses include 'confirmed').
+drop policy "fight_picks insert own" on public.fight_picks;
+drop policy "fight_picks update own" on public.fight_picks;
+create policy "fight_picks insert own" on public.fight_picks for insert to authenticated
+  with check (user_id = (select auth.uid()) and exists (select 1 from public.bouts b where b.id = bout_id and b.status not in ('live','completed','cancelled')));
+create policy "fight_picks update own" on public.fight_picks for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()) and exists (select 1 from public.bouts b where b.id = bout_id and b.status not in ('live','completed','cancelled')));
