@@ -316,8 +316,8 @@ function compHtml(st){
   const rp=X.reply&&X.cm.find(c=>c.id===X.reply),d=X.draft;
   return `<div class="comp">${rp?`<div class="rep"><span>Replying to <b>${esc(rp.display_name)}</b></span><u data-creply="">Cancel</u></div>`:''}<textarea id="cin" maxlength="1000" placeholder="${st==='live'?'Talk fight night':st==='final'?'Add your take':'Make your call'}"></textarea>`+
    (d.img?`<div class="att"><img src="${esc(d.img.preview)}" alt=""><b data-rmatt="img">✕</b></div>`:'')+(d.gif?`<div class="att"><img src="${esc(d.gif)}" alt=""><b data-rmatt="gif">✕</b></div>`:'')+(d.stk?`<div class="att">${stkHtml(d.stk)}<b data-rmatt="stk">✕</b></div>`:'')+
-   `<div class="tools"><button data-tray="img" title="Add a photo">PHOTO</button><button data-tray="gif" class="${X.tray==='gif'?'on':''}">GIF</button><button data-tray="stk" class="${X.tray==='stk'?'on':''}">STICKERS</button><span class="sp"></span><span class="ct" id="cct">0/1000</span><button class="go" data-post ${X.posting?'disabled':''}>${X.posting?'POSTING…':'POST'}</button></div>`+
-   `<input type="file" id="cfile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>`+
+   `<div class="tools"><button data-tray="gif" class="${X.tray==='gif'?'on':''}">GIF</button><button data-tray="stk" class="${X.tray==='stk'?'on':''}">STICKERS</button><span class="sp"></span><span class="ct" id="cct">0/1000</span><button class="go" data-post ${X.posting?'disabled':''}>${X.posting?'POSTING…':'POST'}</button></div>`+
+   
    (X.tray==='gif'?`<div class="tray" id="tray">${trayGif()}</div>`:X.tray==='stk'?`<div class="tray" id="tray"><div class="stks">${STK.map(s=>`<button class="stk ${s[2]}" data-stk="${s[0]}">${s[1]}</button>`).join('')}</div></div>`:'')+`</div>`}
 function trayGif(){const g=X.gifs;
   if(g.enabled===false)return `<div class="note" style="margin:0 0 6px">Paste a GIF link from Giphy, Tenor or Imgur.</div><input class="cmt" id="gurl" placeholder="https://media.giphy.com/…gif"><div class="note" id="gerr" style="color:var(--red)"></div>`;
