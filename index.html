@@ -86,19 +86,18 @@
 
   /* Upcoming/Live tab: the Scores page (and fight pages opened from it) live inside the tab, nav stays visible */
   (function(){
-    var fr=null;
+    var FR={},SRC={fights:'scores.html?embed=1',news:'feed.html?embed=1'};
     function bar(){var all=document.querySelectorAll('#app *'),e=null;for(var i=0;i<all.length;i++){if(!all[i].children.length&&/Upcoming\/Live/.test(all[i].textContent)){e=all[i];break}}
       while(e&&e.id!=='app'){var r=e.getBoundingClientRect();if(r.width>=window.innerWidth*0.9&&r.height<window.innerHeight*0.4)return r;e=e.parentElement}return null}
     function place(){
-      if(!fr)return;var r=bar(),H=window.innerHeight,top=0,bot=0;
+      var r=bar(),H=window.innerHeight,top=0,bot=0;
       if(r){if(r.top>H/2)bot=H-r.top;else top=r.bottom}
-      fr.style.top=top+'px';fr.style.height=(H-top-bot)+'px'}
+      for(var k in FR){FR[k].style.top=top+'px';FR[k].style.height=(H-top-bot)+'px'}}
     window.__fx=function(k){
-      if(k==='fights'){
-        if(!fr){fr=document.createElement('iframe');fr.src='scores.html?embed=1';fr.title='Upcoming and live';
-          fr.style.cssText='position:fixed;left:0;right:0;border:0;width:100%;z-index:40;background:#0A1124';document.body.appendChild(fr)}
-        fr.style.display='block';place();setTimeout(place,50);setTimeout(place,400)}
-      else if(fr)fr.style.display='none'};
+      if(SRC[k]&&!FR[k]){var f=document.createElement('iframe');f.src=SRC[k];f.title=k==='news'?'Feed':'Upcoming and live';
+        f.style.cssText='position:fixed;left:0;right:0;border:0;width:100%;z-index:40;background:#0A1124';document.body.appendChild(f);FR[k]=f}
+      for(var j in FR)FR[j].style.display=(j===k)?'block':'none';
+      place();setTimeout(place,50);setTimeout(place,400)};
     window.addEventListener('resize',place);
   })();
   var desk=window.matchMedia('(min-width:900px)').matches;
@@ -109,6 +108,7 @@
     s=s.replace(/cur\.leagues \? \[[\s\S]*?\] : \[\];/,"cur.leagues ? (window.__PUBLIC||[]).filter(l => (l.sport||'ufc') === (org==='bkfc'?'bkfc':'ufc')).map(l => ({ name:l.name, meta:l.meta, pick:() => "+LOBBY+" })) : [];");
     s=s.replace("kicker:'UFC FIGHT NIGHT · DOHA'","kicker:((window.__SLIDES||[])[0]||{kicker:'UFC'}).kicker").replace("title:'Prochazka vs Stirling'","title:((window.__SLIDES||[])[0]||{title:'Cards are being booked'}).title").replace("sub:'Light heavyweight main event · Block 1 card'","sub:((window.__SLIDES||[])[0]||{sub:''}).sub").replace("status:'Block 1 scoring live Saturday'","status:'Next card'");
     s=s.replace('orgName:cur.name,','showMock: org === \'ufc\' || org === \'bkfc\', mockLabel: org === \'bkfc\' ? \'BKFC MOCK DRAFT\' : \'UFC MOCK DRAFT\', mockColor: org === \'bkfc\' ? \'#FF8A1F\' : \'#FF3B4E\', mockGo: () => { if (org === \'bkfc\') location.href = \'bkfc-setup.html\'; else '+CREATE+' }, orgName:cur.name,');
+    s=s.replace(/this\.setState\(\{\s*page:\s*'(fights|news)'\s*\}\)/g,"(window.__fx&&window.__fx('$1'),this.setState({page:'$1'}))");
     s=s.split("pick: () => this.setState({ page: k })").join("pick: () => { window.__fx && window.__fx(k); this.setState({ page: k }) }");
     s=s.replace(/this\.setState\(\{\s*page:\s*'username'\s*\}\)/g,CREATE);
     s=s.replace('const myLeagues = ME.leagues.map(','const myLeagues = ME.leagues.filter(l => (l.sport||\'ufc\') === (org===\'bkfc\'?\'bkfc\':\'ufc\')).map(');
