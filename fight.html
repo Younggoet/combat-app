@@ -258,10 +258,10 @@ async function loadExtras(D){
   // my leagues
   D.mine=[];
   if(X.uid){try{
-    const {data:tm}=await sb.from('teams').select('id,name,league_id,leagues(name)').eq('owner_user_id',X.uid);
+    const {data:tm}=await sb.from('teams').select('id,name,league_id,leagues(name,archived,team_count,created_at)').eq('owner_user_id',X.uid);
     const tids=(tm||[]).map(t=>t.id);
     if(tids.length){const {data:ro}=await sb.from('cr_rosters').select('team_id,fighter_id').in('team_id',tids).in('fighter_id',ids);D.mine=(ro||[]).map(r=>{const t=tm.find(x=>x.id===r.team_id);return{fid:r.fighter_id,team:t.name,league:(t.leagues||{}).name}})}
-    D.myLeagues=(tm||[]).length;D.lid=((tm||[])[0]||{}).league_id||null;
+    D.myLeagues=(tm||[]).length;{let sv=null;try{sv=JSON.parse(localStorage.getItem('cb_nav')||'null')}catch(_){}const ok=(tm||[]).filter(t=>t.leagues&&t.leagues.team_count&&!t.leagues.archived).sort((a,b)=>String(b.leagues.created_at).localeCompare(String(a.leagues.created_at)));D.lid=(sv&&sv.lid&&ok.some(t=>t.league_id===sv.lid))?sv.lid:(ok[0]||{}).league_id||null}
   }catch(e){}}
 }
 async function loadSocial(){
@@ -495,7 +495,7 @@ document.addEventListener('click',async e=>{
   if(t.closest('[data-share]')){const f=DATA.fm,w=b.winner_id?f[b.winner_id].full_name:'',l=b.winner_id?f[b.winner_id===b.fighter_a?b.fighter_b:b.fighter_a].full_name:'',txt=w?w+' def. '+l+' ('+mth(b.method)+')':lastN(f[b.fighter_a].full_name)+' vs '+lastN(f[b.fighter_b].full_name);let ch='copy';
     try{if(navigator.share){await navigator.share({title:'Combat fight',text:txt,url:location.href});ch='native'}else{await navigator.clipboard.writeText(txt+' '+location.href);toast('Copied')}}catch(_){return}sb.from('fight_shares').insert({bout_id:BID,channel:ch})}
 });
-$('#back').addEventListener('click',e=>{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){e.preventDefault();history.back()}});
+$('#back').addEventListener('click',e=>{if(history.length>1&&(!document.referrer||new URL(document.referrer).origin===location.origin)){e.preventDefault();history.back()}});
 
 (async()=>{
   if(!BID){$('#root').innerHTML='<div class="empty">No fight selected.</div>';return}
