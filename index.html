@@ -91,6 +91,7 @@
     s=s.replace(/cur\.leagues \? \[[\s\S]*?\] : \[\];/,"cur.leagues ? (window.__PUBLIC||[]).filter(l => (l.sport||'ufc') === (org==='bkfc'?'bkfc':'ufc')).map(l => ({ name:l.name, meta:l.meta, pick:() => "+LOBBY+" })) : [];");
     s=s.replace("kicker:'UFC FIGHT NIGHT · DOHA'","kicker:((window.__SLIDES||[])[0]||{kicker:'UFC'}).kicker").replace("title:'Prochazka vs Stirling'","title:((window.__SLIDES||[])[0]||{title:'Cards are being booked'}).title").replace("sub:'Light heavyweight main event · Block 1 card'","sub:((window.__SLIDES||[])[0]||{sub:''}).sub").replace("status:'Block 1 scoring live Saturday'","status:'Next card'");
     s=s.replace('orgName:cur.name,','showMock: org === \'ufc\' || org === \'bkfc\', mockLabel: org === \'bkfc\' ? \'BKFC MOCK DRAFT\' : \'UFC MOCK DRAFT\', mockColor: org === \'bkfc\' ? \'#FF8A1F\' : \'#FF3B4E\', mockGo: () => { if (org === \'bkfc\') location.href = \'bkfc-setup.html\'; else '+CREATE+' }, orgName:cur.name,');
+    s=s.split("pick: () => this.setState({ page: k })").join("pick: () => k === 'fights' ? (location.href='scores.html') : this.setState({ page: k })");
     s=s.replace(/this\.setState\(\{\s*page:\s*'username'\s*\}\)/g,CREATE);
     s=s.replace('const myLeagues = ME.leagues.map(','const myLeagues = ME.leagues.filter(l => (l.sport||\'ufc\') === (org===\'bkfc\'?\'bkfc\':\'ufc\')).map(');
     s=s.replace(/go: \(\) => \{\}/g,"go: () => { if (k === 'ufc') (location.href='league.html?create=1'); if (k === 'bkfc') location.href='bkfc-setup.html'; }");
@@ -102,6 +103,5 @@ t=t.replace(/(Get notified<\/button>\s*<\/div>\s*<\/sc-if>)/,'$1'+MOCK);return t
 })();
 </script>
 <script src="auto-refresh.js"></script>
-<a href="scores.html" style="position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:50;font:600 12px Oswald,sans-serif;letter-spacing:.14em;color:#D4AF37;background:#0A1124cc;border:1px solid #D4AF37;padding:7px 14px;text-decoration:none;border-radius:2px">SCORES</a>
 </body>
 </html>
