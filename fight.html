@@ -164,7 +164,7 @@ a.sc{text-decoration:none;display:block}
 .cs .more{font:600 11px Oswald;letter-spacing:.1em;color:var(--gold2);cursor:pointer;margin:6px 0 0 36px}
 #lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:60;cursor:zoom-out}#lb img{max-width:94vw;max-height:90vh;border-radius:8px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#14233F;border:1px solid var(--line);border-radius:99px;padding:9px 16px;font-size:13px;display:none;z-index:50}
-.emb .brand,.emb .back{display:none}
+.emb .brand{display:none}
 </style>
 </head><body>
 <div class="wrap">
@@ -496,7 +496,7 @@ document.addEventListener('click',async e=>{
   if(t.closest('[data-share]')){const f=DATA.fm,w=b.winner_id?f[b.winner_id].full_name:'',l=b.winner_id?f[b.winner_id===b.fighter_a?b.fighter_b:b.fighter_a].full_name:'',txt=w?w+' def. '+l+' ('+mth(b.method)+')':lastN(f[b.fighter_a].full_name)+' vs '+lastN(f[b.fighter_b].full_name);let ch='copy';
     try{if(navigator.share){await navigator.share({title:'Combat fight',text:txt,url:location.href});ch='native'}else{await navigator.clipboard.writeText(txt+' '+location.href);toast('Copied')}}catch(_){return}sb.from('fight_shares').insert({bout_id:BID,channel:ch})}
 });
-if(self!==top){document.documentElement.classList.add('emb');$('#back').textContent='\u2715 CLOSE';$('#back').addEventListener('click',e=>{e.preventDefault();parent.postMessage({closeStats:1},location.origin)},true)}
+if(self!==top){document.documentElement.classList.add('emb');$('#back').setAttribute('href','scores.html')}
 $('#back').addEventListener('click',e=>{if(history.length>1&&(!document.referrer||new URL(document.referrer).origin===location.origin)){e.preventDefault();history.back()}});
 
 (async()=>{

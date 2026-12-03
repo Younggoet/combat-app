@@ -236,7 +236,7 @@ function render(){
  else cols.innerHTML=col(org,src.filter(e=>e.o===org),fin);
  $('note').textContent=fin?'Latest completed card for each organization.':'Fighters show once a bout is announced. Tap LIVE STATS on any fight.';
 }
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){openStats(g.dataset.go,true);return}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.href=link(g.dataset.go);return}
  const m=e.target.closest('[data-m]'),o=e.target.closest('[data-o]'),x=e.target.closest('[data-x]');
  if(m){mode=m.dataset.m;render()}else if(o){org=o.dataset.o;render()}else if(x){OPEN[x.dataset.x]=!OPEN[x.dataset.x];render()}});
 async function load(){
