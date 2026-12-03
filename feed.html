@@ -194,7 +194,11 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .menu button.d{color:#FF8A96}
 .sheet .pn2.small{max-width:420px}
 
-</style>
+.lnk{color:var(--gold2,#F2D675);word-break:break-all}.spo{margin:10px 8px;padding:26px 14px;border:1px dashed rgba(255,255,255,.3);border-radius:14px;text-align:center;cursor:pointer;background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 8px,transparent 8px 16px)}.spo b{display:block;font:700 14px Oswald;letter-spacing:.2em;color:#FF8A96}.spo span{font-size:13px;opacity:.7}
+.poll{margin:10px 8px 6px;display:flex;flex-direction:column;gap:8px}.po{position:relative;overflow:hidden;min-height:44px;border-radius:12px;border:1px solid var(--line,#2a3558);background:transparent;color:var(--ink,#fff);text-align:left;padding:0 14px;display:flex;align-items:center;justify-content:space-between;font:600 15px Inter;cursor:pointer}.po.r i{position:absolute;left:0;top:0;bottom:0;background:rgba(212,175,55,.22)}.po.r.m{border-color:#D4AF37}.po span,.po b{position:relative}.poll small{opacity:.65;font-size:12px}
+.emo{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.emo button{font-size:22px;background:none;border:0;padding:4px 6px;cursor:pointer}.pbuild{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pin{height:42px;border-radius:12px;border:1px solid var(--line,#2a3558);background:var(--bg,#0A1124);color:var(--ink,#fff);padding:0 14px;font:400 15px Inter}.t.on{background:#D4AF37;color:#1a1405}.act2.sv{color:#D4AF37}
+.lb{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}.lb img{max-width:100%;max-height:100%}
+.emo[hidden],.spb[hidden],.spo[hidden]{display:none!important}.pn2{overflow-x:hidden;box-sizing:border-box}.pn2 .tools{flex-wrap:wrap;gap:8px}.pn2 .tools .cnt{margin-left:auto}.pin{width:100%;box-sizing:border-box}.pn2 .t{white-space:nowrap}.pbuild .t{height:38px;border-radius:99px;border:1px solid var(--line,#2a3558);background:transparent;color:var(--ink,#fff);font:600 12px Oswald;letter-spacing:.12em;cursor:pointer}.pn2 .tools .t.on{background:#D4AF37!important;color:#1a1405!important}</style>
 </head>
 <body>
 <header class="dtop"><a class="brand" href="index.html">COMBAT</a><nav aria-label="Main"><a href="index.html">Combat</a><a href="index.html">Fantasy</a><a href="scores.html">Upcoming/Live</a><a href="#" aria-current="page">Feed</a><a href="index.html">Me</a></nav><span class="me" aria-label="Your profile" id="meD"></span></header>
@@ -244,7 +248,7 @@ const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)
 const ago=t=>{const s=Math.max(1,(Date.now()-new Date(t))/1000);if(s<3600)return Math.max(1,Math.floor(s/60))+'m';if(s<86400)return Math.floor(s/3600)+'h';if(s<604800)return Math.floor(s/86400)+'d';const d=new Date(t);return MON[d.getMonth()]+' '+d.getDate()};
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let U=null,PROF=null,FOLLOW=lsGet('cb_follow',[]),cur='all',chip='all',POSTS=[],SHOWN=20,AUTH={},STATS={};
+let SAVED=lsGet('cb_saved',[]),U=null,PROF=null,FOLLOW=lsGet('cb_follow',[]),cur='all',chip='all',POSTS=[],SHOWN=20,AUTH={},STATS={};
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 /* the user's own chosen profile shape, colour and photo */
 function profBadge(p,S){p=p||{};const c=p.color||'#D4AF37',kind=p.shape||'octagon',name=p.name||'',photo=p.photo,I=ini(name);
@@ -268,16 +272,19 @@ const I={
  sh:'<svg viewBox="0 0 36 36" fill="currentColor"><path d="M5 17L32 5l-7 26-7-9-6 5 1-8 15-12-17 10z"/></svg>',
  dots:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
  ck:'<svg class="ver" viewBox="0 0 24 24"><path d="M12 1l3 2.2 3.7-.2 1.3 3.5 3 2.2-1.2 3.5 1.2 3.5-3 2.2-1.3 3.5-3.7-.2L12 23l-3-2.2-3.7.2L4 17.5l-3-2.2L2.2 12 1 8.5l3-2.2L5.3 2.8 9 3z" fill="#D4AF37"/><path d="M7.5 12.3l3 3 6-6.6" stroke="#1a1405" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
-const fmtText=t=>esc(t).replace(/(^|\s)(#[A-Za-z0-9_]{2,30})/g,'$1<span class="htag">$2</span>').replace(/\n/g,'<br>');
+const fmtText=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a class="lnk" href="$1" target="_blank" rel="noopener nofollow">$1</a>').replace(/(^|\s)([#@][A-Za-z0-9_]{2,30})/g,'$1<span class="htag">$2</span>').replace(/\n/g,'<br>');
 function head(k,title,who,t,opts){opts=opts||{};return `<div class="ph">${bd(k)}<div class="pn"><b>${esc(title)}</b><small>${opts.avatar||''}<span class="nm">${who}</span>${opts.ver?I.ck:''}<span>&bull; ${t}</span></small></div>${opts.follow?`<button class="fol ${FOLLOW.includes(k)?'on':''}" data-fol="${k}">${FOLLOW.includes(k)?'FOLLOWING':'+ FOLLOW'}</button>`:''}${opts.menu?`<button class="ico" data-menu="${opts.menu}" aria-label="More">${I.dots}</button>`:''}</div>`}
 const oc=(t,c)=>`<span class="oc" style="--c:${c}"><i>${esc(t)}</i></span>`;
 function mediaHtml(m){if(!m||!m.length)return '';const v=m.find(x=>x.type==='video');if(v)return `<div class="media n1"><video src="${esc(v.url)}" controls playsinline preload="metadata"></video></div>`;const n=Math.min(4,m.length);return `<div class="media n${n}">${m.slice(0,4).map(x=>`<img src="${esc(x.url)}" alt="" loading="lazy">`).join('')}</div>`}
 function reactBar(p){const s=STATS[p.id]||{heat:0,ko:0,goat:0,comments:0,mine:[]},has=k=>(s.mine||[]).includes(k);
- return `<div class="acts" data-pid="${p.id}">${['heat','ko','goat'].map(k=>`<button class="rx ${has(k)?'on':''}" data-rx="${k}">${I[k]}<span>${s[k]||0}</span></button>`).join('')}<span class="sp"></span><button class="act2" data-cm="${p.id}">${I.cm}<span>${s.comments||0}</span></button><button class="act2" data-share="${p.id}">${I.sh}<span>Share</span></button></div><div id="cm-${p.id}"></div>`}
+ return `<div class="acts" data-pid="${p.id}">${['heat','ko','goat'].map(k=>`<button class="rx ${has(k)?'on':''}" data-rx="${k}">${I[k]}<span>${s[k]||0}</span></button>`).join('')}<span class="sp"></span><button class="act2" data-cm="${p.id}">${I.cm}<span>${s.comments||0}</span></button><button class="act2 ${SAVED.includes(p.id)?'sv':''}" data-save="${p.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="${SAVED.includes(p.id)?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button class="act2" data-share="${p.id}">${I.sh}<span>Share</span></button></div><div id="cm-${p.id}"></div>`}
+const POLLS={};
+function pollHtml(p,preview){const o=p.poll,c=POLLS[p.id]||{},tot=o.reduce((a,_,i)=>a+((c[i]||{}).votes||0),0),voted=o.some((_,i)=>(c[i]||{}).mine);
+ return `<div class="poll" data-poll="${p.id}">${o.map((t,i)=>{const v=(c[i]||{}).votes||0,pc=tot?Math.round(v*100/tot):0,m=(c[i]||{}).mine;return voted?`<div class="po r ${m?'m':''}"><i style="width:${pc}%"></i><span>${esc(t)}</span><b>${pc}%</b></div>`:`<button class="po" ${preview?'disabled':''} data-vote="${i}"><span>${esc(t)}</span></button>`}).join('')}<small>${preview?'Poll':tot+' vote'+(tot==1?'':'s')}</small></div>`}
 function userCard(p,preview){const org=O[p.org]?p.org:'other',sp=SPORTS[p.sport],a=p.author||AUTH[p.user_id]||{},title=O[p.org]&&p.org!=='other'?O[p.org].n:(OTHERN[p.sport]||'Combat'),
   fch=(p.fighters||[]).map(f=>`<span class="fch">${esc(f.full_name)}</span>`).join('');
  return `<article class="post" style="--c:${O[org].c}"><div class="pi">${head(org,title,esc(a.display_name||'Combat fan'),preview?'now':ago(p.created_at),{avatar:`<span class="av">${authBadge(a,18)}</span>`,menu:preview?0:p.id,follow:!preview&&org!=='other'})}
- ${p.body?`<div class="txt">${fmtText(p.body)}</div>`:'<div style="height:6px"></div>'}${mediaHtml(p.media)}${fch?`<div class="chips" style="margin-top:10px">${fch}</div>`:''}
+ ${p.spoiler&&!preview?`<div class="spo" data-spo><b>SPOILER</b><span>Tap to reveal</span></div><div class="spb" hidden>`:''}${p.body?`<div class="txt">${fmtText(p.body)}</div>`:'<div style="height:6px"></div>'}${mediaHtml(p.media)}${p.poll?pollHtml(p,preview):''}${p.spoiler&&!preview?'</div>':''}${fch?`<div class="chips" style="margin-top:10px">${fch}</div>`:''}
  ${preview?'<div style="height:12px"></div>':reactBar(p)}</div></article>`}
 function newsCard(n){const o=n.org||'news',rum=n.rumor;return `<article class="post" style="--c:${O[o].c}"><div class="pi">${head(o==='news'?'news':o,o==='news'?(n.sport||'News'):O[o].n,esc(n.source),ago(n.pub_date),{})}
  <div style="height:4px"></div>${rum?'<span class="tag r" style="margin-top:12px">RUMORED &middot; NOT OFFICIAL</span>':''}<div class="txt" style="margin-top:${rum?0:12}px"><b>${esc(n.title)}</b></div>${n.description?`<div class="src" style="margin:0 0 6px 8px;color:var(--body,#c9d3ea)">${esc(n.description.replace(/<[^>]+>/g,'').slice(0,180))}${n.description.length>180?'...':''}</div>`:''}
@@ -297,7 +304,7 @@ async function loadAll(){
  $('meP').innerHTML=profBadge(PROF?{shape:PROF.avatar_shape,color:PROF.avatar_color,photo:PROF.avatar_url,name:PROF.display_name}:{shape:'octagon',color:'#D4AF37',name:'?'},46);
  $('meD').innerHTML=profBadge(PROF?{shape:PROF.avatar_shape,color:PROF.avatar_color,photo:PROF.avatar_url,name:PROF.display_name}:{shape:'octagon',color:'#D4AF37',name:'?'},42);
  const [up,nw,ev]=await Promise.all([
-  sb.from('feed_posts').select('id,user_id,sport,org,body,media,kind,fighter_ids,status,created_at').eq('status','live').order('created_at',{ascending:false}).limit(60),
+  sb.from('feed_posts').select('id,user_id,sport,org,body,media,kind,fighter_ids,status,created_at,poll,spoiler').eq('status','live').order('created_at',{ascending:false}).limit(60),
   sb.from('news_items').select('id,source,sport,title,link,description,pub_date').order('pub_date',{ascending:false}).limit(60),
   loadEvents()]);
  const posts=up.data||[];
@@ -306,7 +313,7 @@ async function loadAll(){
  const fids=[...new Set(posts.flatMap(p=>p.fighter_ids||[]))],FM={};
  if(fids.length){const f=await sb.from('fighters').select('id,full_name').in('id',fids);(f.data||[]).forEach(x=>FM[x.id]=x)}
  posts.forEach(p=>{p.t='post';p.ts=new Date(p.created_at).getTime();p.fighters=(p.fighter_ids||[]).map(i=>FM[i]).filter(Boolean)});
- if(posts.length){const s=await sb.rpc('feed_stats',{ids:posts.map(p=>p.id)});(s.data||[]).forEach(x=>STATS[x.post_id]=x)}
+ if(posts.length){const s=await sb.rpc('feed_stats',{ids:posts.map(p=>p.id)});(s.data||[]).forEach(x=>STATS[x.post_id]=x);const pl=posts.filter(p=>p.poll).map(p=>p.id);if(pl.length){const pc=await sb.rpc('feed_poll_counts',{ids:pl});(pc.data||[]).forEach(x=>{(POLLS[x.post_id]=POLLS[x.post_id]||{})[x.option]={votes:Number(x.votes),mine:x.mine}})}}
  const news=(nw.data||[]).map(n=>{const h=n.title+' '+(n.description||''),o=(NEWSORG.find(([re])=>re.test(n.title))||[])[1]||null;return{...n,t:'news',org:o,rumor:RUM.test(n.title),ts:new Date(n.pub_date).getTime()}});
  const evs=(ev||[]).map(e=>({...e,et:e.t,t:'event',ts:e.t}));
  POSTS=[...posts,...news,...evs].sort((a,b)=>b.ts-a.ts);
@@ -350,6 +357,10 @@ document.addEventListener('click',async e=>{const t=e.target;
   if(r.error){toast('Could not save that');s.mine=on?[...s.mine,k]:s.mine.filter(x=>x!==k);s[k]+=on?1:-1;rx.classList.toggle('on',on);rx.querySelector('span').textContent=s[k]}return}
  const cm=t.closest('[data-cm]');if(cm){toggleComments(cm.dataset.cm);return}
  const sh=t.closest('[data-share]');if(sh){const url=location.origin+'/index.html';try{if(navigator.share)await navigator.share({title:'Combat',text:'Check this out on Combat',url});else{await navigator.clipboard.writeText(url);toast('Link copied')}}catch(e){}return}
+ const sv=t.closest('[data-save]');if(sv){const id=sv.dataset.save;SAVED=SAVED.includes(id)?SAVED.filter(x=>x!==id):[...SAVED,id];lsSet('cb_saved',SAVED);sv.classList.toggle('sv');sv.querySelector('path').parentNode.setAttribute('fill',SAVED.includes(id)?'currentColor':'none');toast(SAVED.includes(id)?'Saved on this device':'Removed from saved');return}
+ const sp0=t.closest('[data-spo]');if(sp0){sp0.hidden=true;sp0.nextElementSibling.hidden=false;return}
+ const vt=t.closest('[data-vote]');if(vt){if(!await needUser())return;const pid=vt.closest('[data-poll]').dataset.poll,i=+vt.dataset.vote,r=await sb.from('feed_poll_votes').insert({post_id:pid,option:i});if(r.error){toast('Could not save your vote');return}(POLLS[pid]=POLLS[pid]||{})[i]={votes:(((POLLS[pid]||{})[i]||{}).votes||0)+1,mine:true};render();return}
+ const im=t.closest('.media img');if(im){const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img src="'+esc(im.src)+'" alt="">';lb.onclick=()=>lb.remove();document.body.appendChild(lb);return}
  const mn=t.closest('[data-menu]');if(mn){openMenu(mn.dataset.menu);return}
  if(t.closest('#fab')){openCompose();return}
  if(t.id==='bk'||t.id==='bk2'){closeSheets();return}});
@@ -373,23 +384,27 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#menuBody 
  if(a==='rep'){if(!await needUser())return;$('menuBody').innerHTML='<h3>WHY ARE YOU REPORTING THIS?</h3><div class="menu">'+['Abusive or hateful','Graphic or inappropriate','Spam','Something else'].map(x=>`<button data-act="r:${x}">${x}</button>`).join('')+'</div>';return}
  if(a.startsWith('r:')){const r=await sb.from('feed_reports').insert({post_id:pid,user_id:U.id,reason:a.slice(2)});closeSheets();toast(r.error&&r.error.code!=='23505'?'Could not send report':'Thanks. We will review it.')}});
 /* ---------- compose with preview ---------- */
-let D={sport:'mma',org:'ufc',body:'',media:[],fighters:[],step:1,err:''};
-function openCompose(){if(!U){needUser();return}if(!PROF||!(PROF.display_name||'').trim()){toast('Set a username in Me before posting');return}D={sport:D.sport||'mma',org:D.org||'ufc',body:'',media:[],fighters:[],step:1,err:''};drawCompose();$('sheet').classList.add('on')}
+let D={sport:'mma',org:'ufc',body:'',media:[],fighters:[],poll:null,spoiler:false,step:1,err:''};
+const EMO=['🔥','👊','🥊','🏆','👑','😤','💥','🐐','😮','🤯','👏','💀','🇺🇸','🇧🇷','🇮🇪','🇷🇺'];
+function openCompose(){if(!U){needUser();return}if(!PROF||!(PROF.display_name||'').trim()){toast('Set a username in Me before posting');return}const dr=lsGet('cb_draft',null);D={sport:D.sport||'mma',org:D.org||'ufc',body:dr?dr.body:'',media:[],fighters:[],poll:null,spoiler:false,step:1,err:''};if(dr){D.sport=dr.sport||D.sport;D.org=dr.org||D.org}drawCompose();$('sheet').classList.add('on')}
 function drawCompose(){
  if(D.step===2){const mm=D.media.map(m=>({type:m.type,url:m.preview}));
-  $('cBody').innerHTML=`<h3>PREVIEW</h3><span class="prevtag">THIS IS HOW YOUR POST WILL LOOK</span>${userCard({id:'prev',user_id:U.id,sport:D.sport,org:D.org,body:D.body,media:mm,fighters:D.fighters,author:{display_name:PROF.display_name,avatar_shape:PROF.avatar_shape,avatar_color:PROF.avatar_color,avatar_url:PROF.avatar_url}},true)}
+  $('cBody').innerHTML=`<h3>PREVIEW</h3><span class="prevtag">THIS IS HOW YOUR POST WILL LOOK</span>${userCard({id:'prev',user_id:U.id,sport:D.sport,org:D.org,body:D.body,media:mm,fighters:D.fighters,poll:D.poll,spoiler:D.spoiler,author:{display_name:PROF.display_name,avatar_shape:PROF.avatar_shape,avatar_color:PROF.avatar_color,avatar_url:PROF.avatar_url}},true)}
   <div class="tools"><button class="t ic" id="cBack">EDIT</button><button class="go" id="cPost">POST</button></div><div class="err" id="cErr">${esc(D.err)}</div>`;return}
  const orgs=SPORTS[D.sport][1];
  $('cBody').innerHTML=`<h3>NEW POST</h3>
  <div class="row sc" id="cSp">${Object.entries(SPORTS).map(([k,v])=>`<button class="pill ${D.sport===k?'on':''}" data-sp="${k}">${v[0]}</button>`).join('')}</div>
  <div class="row sc" id="cOg">${orgs.map(k=>`<button class="pill ${D.org===k?'on':''}" data-og="${k}">${k==='other'?(OTHERN[D.sport]||'Other'):O[k].n}</button>`).join('')}</div>
  <textarea id="cTxt" maxlength="500" placeholder="Post about a fighter, fight or card. Use # for topics.">${esc(D.body)}</textarea>
- <div class="tools"><label class="t ic">PHOTO<input type="file" id="cImg" accept="image/*" multiple hidden></label><label class="t ic">VIDEO<input type="file" id="cVid" accept="video/mp4,video/quicktime,video/webm" hidden></label><button class="t ic" id="cFt">+ FIGHTER</button><span class="cnt" id="cCnt">${D.body.length}/500</span></div>
+ <div class="tools"><label class="t ic">PHOTO<input type="file" id="cImg" accept="image/*" multiple hidden></label><label class="t ic">VIDEO<input type="file" id="cVid" accept="video/mp4,video/quicktime,video/webm" hidden></label><label class="t ic">CAMERA<input type="file" id="cCam" accept="image/*" capture="environment" hidden></label><button class="t ic ${D.poll?'on':''}" id="cPoll">POLL</button><button class="t ic" id="cEmo">EMOJI</button><button class="t ic ${D.spoiler?'on':''}" id="cSpo">SPOILER</button><button class="t ic" id="cFt">+ FIGHTER</button><span class="cnt" id="cCnt">${D.body.length}/500</span></div>
+ <div id="cEm" class="emo" hidden>${EMO.map(e=>`<button data-emo="${e}">${e}</button>`).join('')}</div>
+ ${D.poll?`<div class="pbuild">${D.poll.map((o,i)=>`<input class="pin" data-pi="${i}" maxlength="40" placeholder="Option ${i+1}" value="${esc(o)}">`).join('')}${D.poll.length<4?'<button class="t ic" id="cPAdd">+ OPTION</button> ':''}<button class="t ic" id="cPRm">REMOVE POLL</button></div>`:''}
  <div class="thumbs" id="cTh">${D.media.map((m,i)=>`<div class="th">${m.type==='video'?`<video src="${m.preview}" muted></video>`:`<img src="${m.preview}" alt="">`}<b data-rm="${i}">&times;</b></div>`).join('')}</div>
  <div class="ftray" id="cFtray">${D.fighters.map((f,i)=>`<span class="fch">${esc(f.full_name)} <b data-rf="${i}" style="cursor:pointer;margin-left:6px">&times;</b></span>`).join('')}</div>
  <div id="cFs"></div>
- <div class="tools" style="margin-top:14px"><span class="cnt" style="margin:0;font-size:12px;line-height:1.3">Photos up to 4, or one video up to 40 MB.</span><button class="go" id="cNext">PREVIEW</button></div><div class="err" id="cErr">${esc(D.err)}</div>`}
-document.addEventListener('input',e=>{if(e.target.id==='cTxt'){D.body=e.target.value;$('cCnt').textContent=D.body.length+'/500'}
+ <div class="tools" style="margin-top:14px"><span class="cnt" style="margin:0;font-size:12px;line-height:1.3">Up to 4 photos or one 40 MB video. Drop or paste works too.</span><button class="go" id="cNext">PREVIEW</button></div><div class="err" id="cErr">${esc(D.err)}</div>`}
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.pi!=null){D.poll[+e.target.dataset.pi]=e.target.value;return}
+ if(e.target.id==='cTxt'){D.body=e.target.value;lsSet('cb_draft',{body:D.body,sport:D.sport,org:D.org});$('cCnt').textContent=D.body.length+'/500'}
  if(e.target.id==='cFq'){clearTimeout(window.__ft);const q=e.target.value.trim();window.__ft=setTimeout(async()=>{if(q.length<2){$('cFr').innerHTML='';return}
   const r=await sb.from('fighters').select('id,full_name').ilike('full_name','%'+q.replace(/[%_]/g,'')+'%').limit(8);$('cFr').innerHTML=(r.data||[]).map(f=>`<button data-pick="${f.id}" data-nm="${esc(f.full_name)}">${esc(f.full_name)}</button>`).join('')||'<div class="src" style="margin:8px 12px">No fighter found</div>'},250)}});
 document.addEventListener('click',e=>{const t=e.target;
@@ -399,10 +414,22 @@ document.addEventListener('click',e=>{const t=e.target;
  const rf=t.closest('[data-rf]');if(rf){D.fighters.splice(+rf.dataset.rf,1);drawCompose();return}
  if(t.id==='cFt'){$('cFs').innerHTML='<input id="cFq" placeholder="Search a fighter" style="width:100%;height:42px;margin-top:8px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;font:400 15px Inter"><div class="fres" id="cFr"></div>';$('cFq').focus();return}
  const pk=t.closest('[data-pick]');if(pk){if(D.fighters.length<3&&!D.fighters.some(f=>f.id===pk.dataset.pick))D.fighters.push({id:pk.dataset.pick,full_name:pk.dataset.nm});drawCompose();return}
- if(t.id==='cNext'){if(!D.body.trim()&&!D.media.length){D.err='Write something or add a photo or video.';drawCompose();return}D.err='';D.step=2;drawCompose();return}
+ if(t.id==='cPoll'){D.poll=D.poll?null:['',''];drawCompose();return}
+ if(t.id==='cPAdd'){D.poll.push('');drawCompose();return}
+ if(t.id==='cPRm'){D.poll=null;drawCompose();return}
+ if(t.id==='cSpo'){D.spoiler=!D.spoiler;drawCompose();return}
+ if(t.id==='cEmo'){$('cEm').hidden=!$('cEm').hidden;return}
+ const em=t.closest('[data-emo]');if(em){const ta=$('cTxt');D.body=(D.body+em.dataset.emo).slice(0,500);ta.value=D.body;$('cCnt').textContent=D.body.length+'/500';return}
+ if(t.id==='cNext'){if(D.poll){D.poll=D.poll.map(x=>x.trim()).filter(Boolean);if(D.poll.length<2){D.err='A poll needs at least 2 options.';if(D.poll.length<2)D.poll=[...D.poll,'','' ].slice(0,2);drawCompose();return}}
+ if(!D.body.trim()&&!D.media.length){D.err='Write something or add a photo or video.';drawCompose();return}D.err='';D.step=2;drawCompose();return}
  if(t.id==='cBack'){D.step=1;drawCompose();return}
  if(t.id==='cPost'){doPost();return}});
+function addFiles(fs){D.err='';for(const f of fs){if(/^video\//.test(f.type)){if(f.size>41943040){D.err='That video is over 40 MB. Trim it and try again.';continue}D.media=[{type:'video',file:f,preview:URL.createObjectURL(f)}]}else if(/^image\//.test(f.type)){if(D.media.some(m=>m.type==='video')){D.err='Remove the video to add photos.';continue}if(D.media.length>=4){D.err='Up to 4 photos.';break}D.media.push({type:'image',file:f,preview:URL.createObjectURL(f)})}}if($('sheet').classList.contains('on')&&D.step===1)drawCompose()}
+document.addEventListener('paste',e=>{const fs=[...(e.clipboardData||{}).files||[]];if(fs.length&&$('sheet').classList.contains('on')){e.preventDefault();addFiles(fs)}});
+document.addEventListener('dragover',e=>{if($('sheet').classList.contains('on'))e.preventDefault()});
+document.addEventListener('drop',e=>{if($('sheet').classList.contains('on')&&e.dataTransfer&&e.dataTransfer.files.length){e.preventDefault();addFiles([...e.dataTransfer.files])}});
 document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='cCam'){addFiles([...t.files]);return}
  if(t.id==='cImg'){D.err='';if(D.media.some(m=>m.type==='video')){D.err='Remove the video to add photos.'}else{for(const f of [...t.files]){if(D.media.length>=4){D.err='Up to 4 photos.';break}if(!/^image\//.test(f.type))continue;D.media.push({type:'image',file:f,preview:URL.createObjectURL(f)})}}drawCompose()}
  if(t.id==='cVid'){const f=t.files[0];D.err='';if(!f)return;if(f.size>41943040){D.err='That video is over 40 MB. Trim it and try again.'}else{D.media=[{type:'video',file:f,preview:URL.createObjectURL(f)}]}drawCompose()}});
 function shrink(file){return new Promise((res,rej)=>{if(file.type==='image/gif'){res(file);return}const img=new Image(),u=URL.createObjectURL(file);img.onerror=()=>rej(new Error('That file is not an image'));img.onload=()=>{const m=1600,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('Could not read the photo')),'image/jpeg',.86)};img.src=u})}
@@ -413,9 +440,9 @@ async function doPost(){const btn=$('cPost');btn.disabled=true;
    media.push({type:m.type,url:sb.storage.from('feed-media').getPublicUrl(path).data.publicUrl})}
   btn.textContent='POSTING';
   const kind=media.some(m=>m.type==='video')?'video':media.length?'photo':'text';
-  const r=await sb.from('feed_posts').insert({user_id:U.id,sport:D.sport,org:D.org,body:D.body.trim(),media,kind,fighter_ids:D.fighters.map(f=>f.id)}).select('id').single();
+  const r=await sb.from('feed_posts').insert({user_id:U.id,sport:D.sport,org:D.org,body:D.body.trim(),media,kind,fighter_ids:D.fighters.map(f=>f.id),poll:D.poll,spoiler:D.spoiler}).select('id').single();
   if(r.error)throw r.error;
-  closeSheets();toast('Posted');chip='all';cur='all';await loadAll()}
+  lsSet('cb_draft',null);closeSheets();toast('Posted');chip='all';cur='all';await loadAll()}
  catch(err){const m=String(err.message||err);D.err=m.includes('username')?'Set a username in Me before posting.':m.includes('too fast')?'You are posting too fast. Try again in a bit.':m.includes('exceeds')||m.includes('size')?'That file is too large.':'Could not post. Check your connection and try again.';btn.disabled=false;btn.textContent='POST';$('cErr').textContent=D.err}}
 $('refresh').onclick=()=>{loadAll().then(()=>toast('Feed updated'))};
 loadAll().catch(()=>{$('feed').innerHTML='<div class="empty">Could not load the feed. Pull to refresh.</div>'});
