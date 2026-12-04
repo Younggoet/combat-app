@@ -202,7 +202,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .bar2{display:flex;height:30px;border-radius:99px;overflow:hidden;font:700 13px Oswald;letter-spacing:.06em}.bar2 span{display:grid;align-items:center;padding:0 12px;min-width:0}.bar2 .l{background:var(--L)}.bar2 .r{background:var(--R);text-align:right;justify-items:end}
 .pkr{display:flex;gap:8px;margin:10px 0 8px}.pk{flex:1;height:42px;border-radius:99px;border:2px solid;background:transparent;font:700 14px Oswald;letter-spacing:.1em;cursor:pointer}.pk.L{border-color:var(--L)}.pk.R{border-color:var(--R)}.pk.L.on{background:var(--L)}.pk.R.on{background:var(--R)}.pk:disabled,.pill:disabled{opacity:.5}
 .pm{display:flex;gap:6px;flex-wrap:wrap}.pm .pill{height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#ffffff08;font:600 13px Inter;cursor:pointer}.pm .pill.on{border-color:#D4AF37;color:var(--gold2)}
-@media(max-width:480px){[data-share] span{display:none}.acts{gap:6px}}</style>
+@media(max-width:480px){[data-share] span{display:none}.acts{gap:6px}}.odd{display:block;color:var(--gold2)!important;font:600 12px Oswald;letter-spacing:.08em;margin-top:2px}</style>
 </head>
 <body>
 <header class="dtop"><a class="brand" href="index.html">COMBAT</a><nav aria-label="Main"><a href="index.html">Combat</a><a href="index.html">Fantasy</a><a href="scores.html">Upcoming/Live</a><a href="#" aria-current="page">Feed</a><a href="index.html">Me</a></nav><span class="me" aria-label="Your profile" id="meD"></span></header>
@@ -293,16 +293,16 @@ function newsCard(n){const o=n.org||'news',rum=n.rumor;return `<article class="p
  <div class="src" style="margin-bottom:12px">Source: <a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.source)}</a></div></div></article>`}
 function eventCard(e){const fin=e.done,m=e.main;
  const body=`<div class="poster" data-go="${m.id}"><div class="ev">${esc(e.hl.toUpperCase())}<span>${fin?'FINAL &middot; '+e.n+(e.n==1?' fight':' fights'):e.w+' '+e.d+' &middot; '+esc(m.wc||'')+' &middot; '+(m.rds||3)+' rounds'}</span></div>
- <div class="vs"><div class="fgt">${oc(ini(m.an),wcol(m.wc))}<b class="${fin&&m.wb?'lose':''}">${fin&&m.wa?'&check; ':''}${esc(m.an)}</b><small>${esc(m.ra||'')}</small></div><div class="vsm">VS</div><div class="fgt">${oc(ini(m.bn),wcol(m.wc))}<b class="${fin&&m.wa?'lose':''}">${fin&&m.wb?'&check; ':''}${esc(m.bn)}</b><small>${esc(m.rb||'')}</small></div></div>
+ <div class="vs"><div class="fgt">${oc(ini(m.an),wcol(m.wc))}<b class="${fin&&m.wb?'lose':''}">${fin&&m.wa?'&check; ':''}${esc(m.an)}</b><small>${esc(m.ra||'')}</small>${m.oa!=null?`<small class="odd">${m.oa}% &middot; ${m.ma}</small>`:''}</div><div class="vsm">VS</div><div class="fgt">${oc(ini(m.bn),wcol(m.wc))}<b class="${fin&&m.wa?'lose':''}">${fin&&m.wb?'&check; ':''}${esc(m.bn)}</b><small>${esc(m.rb||'')}</small>${m.ob!=null?`<small class="odd">${m.ob}% &middot; ${m.mb}</small>`:''}</div></div>
  <div class="cta"><span>LIVE STATS &rsaquo;</span></div></div>`;
- const txt=fin?`Final stats are up for <b>${esc(e.hl)}</b>. Every fight has points, the live feed and coverage.`:`<b>${esc(m.an)}</b> vs <b>${esc(m.bn)}</b> headlines ${e.w==='Sat'?'Saturday':e.w}. ${e.n} ${e.n==1?'fight':'fights'} on the card, with tale of the tape and fantasy points.`;
+ const up=fin&&m.oa!=null&&((m.wa&&m.oa<50)||(m.wb&&m.ob<50)),txt=fin?`Final stats are up for <b>${esc(e.hl)}</b>.${up?` Upset: <b>${esc(m.wa?m.an:m.bn)}</b> won as the underdog (${m.wa?m.ma:m.mb}).`:''} Every fight has points, the live feed and coverage.`:`<b>${esc(m.an)}</b> vs <b>${esc(m.bn)}</b> headlines ${e.w==='Sat'?'Saturday':e.w}. ${e.n} ${e.n==1?'fight':'fights'} on the card, with tale of the tape and fantasy points.`;
  return `<article class="post" style="--c:${O.ufc.c}"><div class="pi">${head('ufc','UFC','Combat',e.done?ago(e.et):'Next up',{ver:1,follow:1})}<div class="txt">${txt}</div>${body}${fin?'':pickHtml(e)}<div style="height:14px"></div></div></article>`}
 function pickHtml(e){const m=e.main,c=PICKS[m.id]||{},lock=m.st!=='scheduled',na=(c[m.fa]||{}).picks||0,nb=(c[m.fb]||{}).picks||0,tot=na+nb,pa=tot?Math.round(na*100/tot):50,mine=c.__mine,mm=c.__m,last=n=>String(n).split(' ').slice(-1)[0];
  const methods=[['ko','KO/TKO'],['sub','Submission'],['dec','Decision']];
  return `<div class="pick"><div class="ptl">WHO WINS?</div><div class="bar2"><span class="l" style="flex:${na||1}">${tot?pa+'%':''}</span><span class="r" style="flex:${nb||1}">${tot?(100-pa)+'%':''}</span></div>
  <div class="pkr">${[[m.fa,m.an,'L'],[m.fb,m.bn,'R']].map(([id,nm,sd])=>`<button class="pk ${sd} ${mine===id?'on':''}" ${lock?'disabled':''} data-pf="${id}" data-b="${m.id}">${mine===id?'&check; ':''}${esc(last(nm)).toUpperCase()}</button>`).join('')}</div>
  <div class="pills pm">${methods.map(([k,t])=>`<button class="pill ${mm===k?'on':''}" ${lock?'disabled':''} data-pm="${k}" data-b="${m.id}">${t}</button>`).join('')}</div>
- <div class="src" style="margin:8px 0 0">${lock?'Picks are closed.':tot+' pick'+(tot==1?'':'s')+' so far. Closes at first bell.'}${REC&&REC.total?' Your record: '+REC.correct+' of '+REC.total+' correct.':''}</div></div>`}
+ <div class="src" style="margin:8px 0 0">${m.oa!=null?'Odds: '+esc(last(m.an))+' '+m.oa+'%, '+esc(last(m.bn))+' '+m.ob+'%. ':''}${lock?'Picks are closed.':tot+' pick'+(tot==1?'':'s')+' so far. Closes at first bell.'}${REC&&REC.total?' Your record: '+REC.correct+' of '+REC.total+' correct.':''}</div></div>`}
 function takeCard(t){const v=[t.votes_a,t.votes_b].map(Number),tot=v[0]+v[1],done=t.mine!=null,o=[t.opt_a,t.opt_b];
  return `<article class="post" style="--c:#D4AF37"><div class="pi">${head('me','Hot take','Combat','Today',{})}<div class="txt" style="font:600 19px/1.25 Inter"><b>${esc(t.question)}</b></div>
  <div class="poll" data-take="${t.id}">${o.map((x,i)=>done?`<div class="po r ${t.mine===i?'m':''}"><i style="width:${tot?Math.round(v[i]*100/tot):0}%"></i><span>${esc(x)}</span><b>${tot?Math.round(v[i]*100/tot):0}%</b></div>`:`<button class="po" data-tv="${i}"><span>${esc(x)}</span></button>`).join('')}<small>${tot} vote${tot==1?'':'s'}${done?'':' &middot; vote to see the results'}</small></div><div style="height:6px"></div></div></article>`}
@@ -337,14 +337,16 @@ async function loadAll(){
  rail(ev||[]);render()}
 async function loadEvents(){
  const from=new Date(Date.now()-14*864e5).toISOString().slice(0,10);
- const {data:bs}=await sb.from('bouts').select('id,event_name,bout_date,bout_order,status,weight_class,scheduled_rounds,is_title_fight,fighter_a,fighter_b,winner_id').gte('bout_date',from).order('bout_date').order('bout_order').limit(600);
+ const {data:bs}=await sb.from('bouts').select('id,event_name,bout_date,bout_order,status,weight_class,scheduled_rounds,is_title_fight,fighter_a,fighter_b,winner_id,fighter_a_moneyline,fighter_b_moneyline').gte('bout_date',from).order('bout_date').order('bout_order').limit(600);
  const ids=[...new Set((bs||[]).flatMap(b=>[b.fighter_a,b.fighter_b]).filter(Boolean))],FMx={};
  for(let i=0;i<ids.length;i+=80){const {data:fs}=await sb.from('fighters').select('id,full_name,pro_wins,pro_losses,pro_draws').in('id',ids.slice(i,i+80));(fs||[]).forEach(f=>FMx[f.id]=f)}
  const g={};(bs||[]).forEach(b=>{if(b.status==='cancelled'||!FMx[b.fighter_a]||!FMx[b.fighter_b])return;const k=b.bout_date+'|'+b.event_name;(g[k]=g[k]||{iso:b.bout_date,name:b.event_name,list:[]}).list.push(b)});
+ const imp=m=>m==null?null:(m>0?100/(m+100):-m/(-m+100)),fm=m=>m==null?'':(m>0?'+'+m:String(m));
+ const odds=b=>{const ia=imp(b.fighter_a_moneyline),ib=imp(b.fighter_b_moneyline),ok=ia!=null&&ib!=null,p=ok?Math.round(ia*100/(ia+ib)):null;return{oa:p,ob:ok?100-p:null,ma:fm(b.fighter_a_moneyline),mb:fm(b.fighter_b_moneyline)}};
  const rec=f=>f.pro_wins!=null?f.pro_wins+'-'+(f.pro_losses||0)+(f.pro_draws?'-'+f.pro_draws:''):'';
  const all=Object.values(g).map(x=>{const L=x.list.sort((a,b)=>(a.bout_order||99)-(b.bout_order||99)),b=L[0],A=FMx[b.fighter_a],B=FMx[b.fighter_b],[y,mo,d]=x.iso.split('-').map(Number),dt=new Date(y,mo-1,d),done=L.every(z=>z.status==='completed');
   return{id:x.iso+x.name,iso:x.iso,hl:String(x.name).replace(/^Polymarket\s+/i,''),n:L.length,done,live:L.some(z=>z.status==='live'),w:DOW[dt.getDay()],d:MON[mo-1]+' '+d,t:done?dt.getTime()+864e5:Math.min(Date.now(),dt.getTime())-1000,
-   main:{id:b.id,fa:b.fighter_a,fb:b.fighter_b,st:b.status,an:A.full_name,bn:B.full_name,ra:rec(A),rb:rec(B),wc:b.weight_class,rds:b.scheduled_rounds||(b.is_title_fight?5:3),wa:b.winner_id===A.id,wb:b.winner_id===B.id}}});
+   main:{id:b.id,...odds(b),fa:b.fighter_a,fb:b.fighter_b,st:b.status,an:A.full_name,bn:B.full_name,ra:rec(A),rb:rec(B),wc:b.weight_class,rds:b.scheduled_rounds||(b.is_title_fight?5:3),wa:b.winner_id===A.id,wb:b.winner_id===B.id}}});
  const up=all.filter(e=>!e.done).slice(0,3),fin=all.filter(e=>e.done).sort((a,b)=>a.iso<b.iso?1:-1).slice(0,2);
  return [...up,...fin]}
 function rail(ev){const row=e=>`<div class="row2 lk" data-go="${e.main.id}" style="cursor:pointer"><div><b>${esc(e.hl)}</b><small>${esc(e.main.an)} vs ${esc(e.main.bn)}</small></div><div>${e.done?'<span style="color:var(--gold2)">STATS</span>':e.d}</div></div>`;
