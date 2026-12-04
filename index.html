@@ -96,7 +96,7 @@
         ME.signedIn=true;
         try{var pr2=await A.client.from('profiles').select('display_name,avatar_shape,avatar_color,avatar_url,fav_sport,fav_fighter,bio').eq('id',u.id).single();var d=pr2.data||{};ME.profile={name:d.display_name||prof.display_name,shape:d.avatar_shape||'octagon',color:d.avatar_color||'#FF3B4E',photo:d.avatar_url||'',fav:d.fav_sport||'',fighter:d.fav_fighter||'',bio:d.bio||''}}catch(e){ME.profile={name:prof.display_name,shape:'octagon',color:'#FF3B4E',photo:''}}
         var sb3=A.client,tr=await sb3.from('teams').select('id,league_id,leagues!inner(*)').eq('owner_user_id',u.id);
-        var ls=((tr.data||[]).map(function(r){return r.leagues})).filter(function(l){return l.team_count&&!l.archived}).sort(function(x,y){return y.created_at.localeCompare(x.created_at)});
+        var ls=((tr.data||[]).map(function(r){return r.leagues})).filter(function(l){return l.team_count&&!l.archived&&!/^Mock Draft/.test(l.name||'')}).sort(function(x,y){return y.created_at.localeCompare(x.created_at)});
         var ids=ls.map(function(l){return l.id}),cnt={};
         if(ids.length){var tc=await sb3.from('teams').select('league_id').in('league_id',ids);(tc.data||[]).forEach(function(x){cnt[x.league_id]=(cnt[x.league_id]||0)+1})}
         ME.leagues=ls.map(function(l){return {id:l.id,name:l.name,sport:l.sport||'ufc',meta:(l.sport==='bkfc'?'BKFC ':'')+'Card Redraft \u00b7 '+(l.status==='setup'?'Setting up':l.status==='drafting'?'Drafting':'In season')+' \u00b7 '+(cnt[l.id]||1)+'/'+l.team_count+' teams',when:l.draft_time?'Draft '+new Date(l.draft_time).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Draft time not set'}});
