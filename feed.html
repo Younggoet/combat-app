@@ -206,7 +206,6 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
  <aside class="side" aria-label="Communities"><h4>COMMUNITIES</h4><div id="sideList"></div></aside>
  <div>
   <div class="hdr"><span class="me" id="meP" aria-label="Your profile"></span><h1>Feed</h1><button class="ico rf" id="refresh" aria-label="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>
-  <div class="comm" id="comm" role="group" aria-label="Communities"></div>
   <div class="fl" id="fl" role="group" aria-label="Filter feed"></div>
   <main id="feed"><div class="empty">Loading the feed...</div></main>
  </div>
@@ -262,7 +261,6 @@ function profBadge(p,S){p=p||{};const c=p.color||'#D4AF37',kind=p.shape||'octago
  return '<span style="display:block;position:relative;flex:none;width:'+S+'px;height:'+S+'px"><span style="display:block;box-sizing:border-box;width:100%;height:100%;'+outer+'"><span style="'+inr+'">'+txt+'</span></span>'+deco+'</span>'}
 function authBadge(a,S){return profBadge({shape:a&&a.avatar_shape,color:a&&a.avatar_color,photo:a&&a.avatar_url,name:a&&a.display_name},S)}
 function tiles(){const order=['me','ufc','bkfc','raf','pfl','ksw','oktagon','rizin','lfa','cw','one'];
- $('comm').innerHTML=order.map(k=>`<button class="tile ${cur===k?'on':''} ${FOLLOW.includes(k)?'':''}" data-c="${k}">${bd(k)}<span>${k==='me'?'My Leagues':O[k].n}</span></button>`).join('');
  $('sideList').innerHTML=order.map(k=>`<button class="it ${cur===k?'on':''}" data-c="${k}">${bd(k)}${k==='me'?'My Leagues':O[k].n}</button>`).join('')}
 const I={
  heat:'<svg viewBox="0 0 36 36" fill="none"><path d="M18 3c1 6 8 8 8 17a8 8 0 0 1-16 0c0-4 2-6 3-8 1 2 2 3 3 3 0-4-1-8 2-12z" fill="#FF7A2F" stroke="#FFC23D" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 17c.5 3 3.5 4 3.5 7a3.5 3.5 0 0 1-7 0c0-2 1.5-3 2-4 .5.7 1 1 1.5 1z" fill="#FFE08A"/></svg>',
