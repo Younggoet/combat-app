@@ -12,7 +12,7 @@
       if(tag==='helmet')return;
       if(tag==='sc-for'){const list=get(scope,(n.getAttribute('list')||'').replace(/[{}\s]/g,''))||[],as=n.getAttribute('as')||'item';
         list.forEach(it=>{const sc=Object.create(scope);sc[as]=it;build([...n.childNodes],sc,parent)});return}
-      if(tag==='sc-html'){const d=document.createElement('div');d.innerHTML=str((window.__HTML||{})[n.getAttribute('key')]);while(d.firstChild)parent.appendChild(d.firstChild);return}
+      if(tag==='sc-html'){const d=document.createElement('div');let hv=(window.__HTML||{})[n.getAttribute('key')];if(typeof hv==='function')hv=hv(scope);d.innerHTML=str(hv);while(d.firstChild)parent.appendChild(d.firstChild);return}
       if(tag==='sc-if'){const v=get(scope,(n.getAttribute('value')||'').replace(/[{}\s]/g,''));if(v)build([...n.childNodes],scope,parent);return}
       const el=n.namespaceURI&&n.namespaceURI!=='http://www.w3.org/1999/xhtml'?document.createElementNS(n.namespaceURI,tag):document.createElement(tag);
       [...n.attributes].forEach(a=>{

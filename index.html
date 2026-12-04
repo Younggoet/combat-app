@@ -22,6 +22,19 @@
   var todayStr=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   var fmt=function(s){return new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})};
   var last=function(n){return (n||'').trim().split(/\s+/).slice(-1)[0]};
+  /* hero fighter boxes: octagon for UFC, ring for BKFC, colored by weight class */
+  var HWCC={Heavyweight:'#E2283C','Light Heavyweight':'#B57BFF',Middleweight:'#3A7BFF',Welterweight:'#F4F4F2',Lightweight:'#B5452B',Featherweight:'#1FB5A3',Bantamweight:'#9ACD32',Flyweight:'#fffdd0',"Women's Strawweight":'#E58CB0',"Women's Flyweight":'#E0239A',"Women's Bantamweight":'#6EC6F0',Ironweight:'#8FA3C7'};
+  var hwc=function(w){w=String(w||'').replace(/^Women\s/,"Women's ");return HWCC[w]||(w.indexOf('Women')>-1?'#E58CB0':'#D4AF37')};
+  var hesc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var hini=function(n){return String(n||'?').trim().split(/\s+/).map(function(w){return w[0]}).join('').slice(0,2).toUpperCase()};
+  var hbox=function(f,shape,side){var c=f.color,t=c==='#1A1A1D'?'#D8D6CF':c,S='clamp(58px,17vw,92px)',ph=f.photo?"background-image:url('"+hesc(f.photo)+"');":'',txt=f.photo?'':hesc(hini(f.name)),badge;
+    if(shape==='ring'){var studs='';for(var i=0;i<8;i++){var a=i*Math.PI/4;studs+='<span style="position:absolute;left:'+(50+44.4*Math.sin(a)).toFixed(1)+'%;top:'+(50-44.4*Math.cos(a)).toFixed(1)+'%;width:11.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#0A1124;border:1.5px solid #FFC23D"></span>'}
+      badge='<div style="position:relative;width:'+S+';aspect-ratio:1;filter:drop-shadow(0 0 10px '+t+')"><div style="box-sizing:border-box;width:100%;height:100%;border-radius:50%;padding:8.5%;background:radial-gradient(circle at 35% 28%,#fff 0%,'+c+' 55%,#000 130%)"><div style="width:100%;height:100%;border-radius:50%;background:#0F0F12 center top/cover no-repeat;'+ph+'display:grid;place-items:center;font:700 22px Oswald,sans-serif;color:'+t+'">'+txt+'</div></div>'+studs+'</div>'}
+    else{var O='polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)';
+      badge='<div style="width:'+S+';aspect-ratio:1;filter:drop-shadow(0 0 10px '+t+')"><div style="box-sizing:border-box;width:100%;height:100%;clip-path:'+O+';padding:3.6%;background:radial-gradient(circle at 35% 28%,#fff 0%,'+c+' 55%,#000 130%)"><div style="width:100%;height:100%;clip-path:'+O+';background:#0F0F12 center top/cover no-repeat;'+ph+'display:grid;place-items:center;font:700 22px Oswald,sans-serif;color:'+t+'">'+txt+'</div></div></div>'}
+    var parts=String(f.name).trim().split(/\s+/);
+    return '<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px">'+badge+'<div style="font:700 clamp(12px,3.4vw,18px)/1.05 Oswald,sans-serif;color:#EAF0FF;text-align:center;letter-spacing:.02em">'+hesc(parts[parts.length-1].toUpperCase())+'</div><div style="font:500 11px \'Chakra Petch\',sans-serif;color:#9FB2D6">'+hesc(f.rec||'')+'</div></div>'};
+  var hboxes=function(A,B,shape){return '<div style="display:flex;align-items:flex-start;justify-content:center;gap:6px;max-width:420px;width:100%;margin:10px '+(window.innerWidth>=900?'40px 8px auto':'auto 8px')+'">'+hbox(A,shape)+'<div style="font:700 14px Oswald,sans-serif;letter-spacing:.1em;color:#D4AF37;margin-top:clamp(22px,6.5vw,36px)">VS</div>'+hbox(B,shape)+'</div>'};
   /* real upcoming cards -> the home slideshow */
   var slides=[];
   try{
@@ -29,15 +42,23 @@
     if(sb){
       var r=await sb.from('bouts').select('id,event_name,bout_date,bout_order,is_title_fight,status,weight_class,scheduled_rounds,fighter_a_moneyline,fighter_b_moneyline,fighter_a,fighter_b').gte('bout_date',todayStr()).in('status',['scheduled','confirmed','rumored','live']).order('bout_date',{ascending:true}).limit(200);
       var bouts=r.data||[],ids=[];bouts.forEach(function(b){ids.push(b.fighter_a,b.fighter_b)});ids=Array.from(new Set(ids));var F={};
-      for(var i=0;i<ids.length;i+=80){var q=await sb.from('fighters').select('id,full_name,announced_weight_class').in('id',ids.slice(i,i+80));(q.data||[]).forEach(function(f){F[f.id]=f})}
+      for(var i=0;i<ids.length;i+=80){var q=await sb.from('fighters').select('id,full_name,announced_weight_class,photo_url,is_bmf,is_champion,pro_wins,pro_losses,pro_draws').in('id',ids.slice(i,i+80));(q.data||[]).forEach(function(f){F[f.id]=f})}
       var map={};
       bouts.forEach(function(b){if(!F[b.fighter_a]||!F[b.fighter_b])return;var k=b.bout_date+'|'+b.event_name;(map[k]=map[k]||{name:b.event_name,date:b.bout_date,bouts:[]}).bouts.push(b)});
-      Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return a.date<b.date?-1:1}).slice(0,6).forEach(function(ev){
+      Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return a.date<b.date?-1:1}).slice(0,4).forEach(function(ev){
         var sc=function(x){var A=F[x.fighter_a],B=F[x.fighter_b],s=x.is_title_fight?1000:0,en=(ev.name||'').toLowerCase();if(en.indexOf(last(A.full_name).toLowerCase())>-1)s+=250;if(en.indexOf(last(B.full_name).toLowerCase())>-1)s+=250;if(x.bout_order!=null)s+=100-x.bout_order;return s};
         ev.bouts.sort(function(a,b){return sc(b)-sc(a)});
         var m=ev.bouts[0],A=F[m.fighter_a],B=F[m.fighter_b],wc=A.announced_weight_class||B.announced_weight_class||'';(window.__FEATBOUTS=window.__FEATBOUTS||[]).push({b:m,ev:ev.name});
-        slides.push({k:'UFC',kicker:(ev.name||'UFC').toUpperCase(),title:last(A.full_name)+' vs '+last(B.full_name),sub:fmt(ev.date)+' · '+(m.is_title_fight?'Title fight':wc?wc+' main event':'Main event'),c:'#FF3B4E',c2:'#FF8A5B'});
+        var uf=function(f){return {name:f.full_name,photo:f.photo_url,rec:f.pro_wins!=null?f.pro_wins+'-'+(f.pro_losses||0)+(f.pro_draws?'-'+f.pro_draws:''):'',color:f.is_bmf?'#1A1A1D':f.is_champion?'#D4AF37':hwc(f.announced_weight_class||wc)}};
+        slides.push({d:ev.date,boxes:hboxes(uf(A),uf(B),'oct'),k:'UFC',kicker:String(ev.name||'UFC').split(':')[0].toUpperCase(),title:last(A.full_name)+' vs '+last(B.full_name),sub:fmt(ev.date)+' · '+(m.is_title_fight?'Title fight':wc?wc+' main event':'Main event'),c:'#FF3B4E',c2:'#FF8A5B'});
       });
+      /* BKFC: the next card after today's */
+      try{var be=await sb.from('bkfc_events').select('id,name,event_date').gt('event_date',todayStr()).order('event_date',{ascending:true}).limit(1),ev0=(be.data||[])[0];
+        if(ev0){var bb=await sb.from('bkfc_bouts').select('bout_order,weight_class,is_title_fight,red_id,blue_id').eq('event_id',ev0.id).order('bout_order',{ascending:true}).limit(1),m0=(bb.data||[])[0];
+          if(m0){var bf=await sb.from('bkfc_fighters').select('id,full_name,weight_class,wins,losses,draws,photo_url,headshot_url').in('id',[m0.red_id,m0.blue_id]),G={};(bf.data||[]).forEach(function(f){G[f.id]=f});var R=G[m0.red_id],Bl=G[m0.blue_id];
+            if(R&&Bl){var bk=function(f){return {name:f.full_name,photo:f.headshot_url||f.photo_url,rec:f.wins!=null?f.wins+'-'+(f.losses||0)+(f.draws?'-'+f.draws:''):'',color:hwc(f.weight_class||m0.weight_class)}};
+              var parts=String(ev0.name).split(':');slides.push({d:ev0.event_date,boxes:hboxes(bk(Bl),bk(R),'ring'),k:'BKFC',kicker:parts[0].toUpperCase(),title:last(Bl.full_name)+' vs '+last(R.full_name),sub:fmt(ev0.event_date)+' · '+(m0.is_title_fight?'Title fight':(m0.weight_class||'')+' main event'),c:'#FF8A1F',c2:'#FFC23D'});
+              slides.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0})}}}}catch(e){}
     }
   }catch(e){slides=[]}
   window.__SLIDES=slides;
@@ -103,7 +124,7 @@
   })();
 
   /* ---- Homepage: live fights + feed highlights (rendered through <sc-html>) ---- */
-  window.__HTML={homeLive:'',homeFeed:''};
+  window.__HTML={homeLive:'',homeFeed:'',heroBoxes:function(sc){var i=(sc&&sc.sl&&sc.sl.si)||0,L=window.__SLIDES||[];return (L[i]&&L[i].boxes)||''}};
   (function(){
     var sb=window.CombatAuth&&window.CombatAuth.client,H=window.__HTML,FEAT=[],TAKE=null,NEWS=[],PK={};
     var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -165,6 +186,9 @@
   var desk=window.matchMedia('(min-width:900px)').matches;
   var CREATE="(location.href=(typeof org!=='undefined'&&org==='bkfc')?'bkfc-setup.html?league=1':'league.html?create=1')",LOBBY="(location.href='league.html?lobby=1')";
   function patch(s){
+    s=s.replace('kicker: sl.kicker, title: sl.title, sub: sl.sub,','si: si, kicker: sl.kicker, title: sl.title, sub: sl.sub,');
+    s=s.replace("(HP ? 230 : 340)","(HP ? 336 : 420)");
+    s=s.replace(/background:radial-gradient\(circle at 88% 12%,' \+ sl\.c \+ '55 0%,transparent 55%\),linear-gradient\(160deg,#14224A 0%,#0C1630 70%\)/,"background:linear-gradient(90deg,rgba(58,123,255,.34) 0%,rgba(58,123,255,0) 46%,rgba(226,40,60,0) 54%,rgba(226,40,60,.34) 100%),linear-gradient(160deg,#14224A 0%,#0C1630 70%)");
     s=s.replace(/const SLIDES = \[[\s\S]*?\n    \];/,"const SLIDES = (window.__SLIDES&&window.__SLIDES.length)?window.__SLIDES:[{k:'UFC',kicker:'UFC',title:'Cards are being booked',sub:'Fights show up here once they are announced',c:'#FF3B4E',c2:'#FF8A5B'}];");
     s=s.replace(/(name:'(?:Bayou Brawlers|Octagon Alley|Late Stoppage Club)'[^\n]*?pick:\s*\(\)\s*=>\s*)this\.setState\(\{\s*page:\s*'username'\s*\}\)/g,'$1'+LOBBY);
     s=s.replace(/cur\.leagues \? \[[\s\S]*?\] : \[\];/,"cur.leagues ? (window.__PUBLIC||[]).filter(l => (l.sport||'ufc') === (org==='bkfc'?'bkfc':'ufc')).map(l => ({ name:l.name, meta:l.meta, pick:() => "+LOBBY+" })) : [];");
@@ -177,7 +201,7 @@
     s=s.replace(/go: \(\) => \{\}/g,"go: () => { if (k === 'ufc') (location.href='league.html?create=1'); if (k === 'bkfc') location.href='bkfc-setup.html'; }");
     return s;
   }
-  var inst=await DCRuntime.mount({url:desk?'mock/Desktop.dc.html':'mock/Main.dc.html',root:document.getElementById('app'),patch:patch,patchText:function(t){t=t.replace(/<!-- watch live -->[\s\S]*?(?=<!-- promotions -->)/,'<sc-html key="homeLive"></sc-html><sc-html key="homeFeed"></sc-html>\n      ');var MOCK='<sc-if value="{{ showMock }}" hint-placeholder-val="{{ true }}"><div style="margin-top:12px;padding:16px;background:#0F1A33;border:1px solid rgba(212,175,55,.45);border-radius:14px;display:flex;flex-direction:column;gap:10px"><div style="font-family:\'Orbitron\',\'Chakra Petch\',sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Try a mock draft</div><div style="font-size:13px;color:#9FB2D6;line-height:1.4">Practice before your league drafts. No league needed.</div><button class="lift" onClick="{{ mockGo }}" style="align-self:flex-start;min-height:44px;padding:0 22px;border:0;background:{{ mockColor }};color:#0A1124;font-family:\'Orbitron\',sans-serif;font-weight:800;font-size:11px;letter-spacing:.1em;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);cursor:pointer">{{ mockLabel }}</button></div></sc-if>';
+  var inst=await DCRuntime.mount({url:desk?'mock/Desktop.dc.html':'mock/Main.dc.html',root:document.getElementById('app'),patch:patch,patchText:function(t){t=t.replace(/<!-- watch live -->[\s\S]*?(?=<!-- promotions -->)/,'<sc-html key="homeLive"></sc-html><sc-html key="homeFeed"></sc-html>\n      ');t=t.split('<div style="{{ sl.subS }}">{{ sl.sub }}</div>').join('<div style="{{ sl.subS }}">{{ sl.sub }}</div><sc-html key="heroBoxes"></sc-html>');var MOCK='<sc-if value="{{ showMock }}" hint-placeholder-val="{{ true }}"><div style="margin-top:12px;padding:16px;background:#0F1A33;border:1px solid rgba(212,175,55,.45);border-radius:14px;display:flex;flex-direction:column;gap:10px"><div style="font-family:\'Orbitron\',\'Chakra Petch\',sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Try a mock draft</div><div style="font-size:13px;color:#9FB2D6;line-height:1.4">Practice before your league drafts. No league needed.</div><button class="lift" onClick="{{ mockGo }}" style="align-self:flex-start;min-height:44px;padding:0 22px;border:0;background:{{ mockColor }};color:#0A1124;font-family:\'Orbitron\',sans-serif;font-weight:800;font-size:11px;letter-spacing:.1em;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);cursor:pointer">{{ mockLabel }}</button></div></sc-if>';
 t=t.replace(/(Get notified<\/button>\s*<\/div>\s*<\/sc-if>)/,'$1'+MOCK);return t.replace(/<div style="font-size:13px;color:#E8F0FF;padding:10px 12px;background:rgba\(44,230,255,\.08\)[^>]*>[^<]*<\/div>/g,'')}});
   window.__inst=inst;
   /* the design files are fixed-size boards; here they fill the screen */
