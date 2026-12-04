@@ -1512,6 +1512,7 @@ function renderDraft(){
 
   content.innerHTML = `<div class="mp-root" data-tab="${curTab}">
     <div class="dr-bg" style="--spot-a:${spotlight ? fighterDc(spotlight) + "42" : "#D4AF3729"};"></div>
+    ${pv && spotlight && L && L.commissioner_user_id === userId ? `<div style="position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(10,10,14,.96),rgba(10,10,14,.8));border-top:1px solid rgba(212,175,55,.4);"><button id="pvStart" class="start-draft oct-btn h-font" style="font-size:14px;font-weight:700;letter-spacing:2px;padding:12px 28px;">${/^Mock Draft/.test((L && L.name) || "") ? "START MOCK DRAFT" : "START THE DRAFT"}</button><div id="pvErr" style="font-size:12px;color:#FF6A78;min-height:0;"></div></div>` : ""}
     <div class="dr-header">
       <div class="dr-header-left">${backBtn()}
         <div class="h-font" style="font-size:22px;font-weight:700;letter-spacing:1px;color:var(--gold);">COMBAT</div><div class="vrule"></div>
