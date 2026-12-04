@@ -513,7 +513,7 @@
   .fo-avatar-ring.red{background:radial-gradient(circle at 35% 28%, #FF8A96 0%, var(--red) 55%, #7A1620 100%);}
   @media (max-width:760px){ .fo-avatar-ring{width:100px;height:100px;} }
   .fo-avatar{width:100%;height:100%;background:#1C1C20;overflow:hidden;clip-path:polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);}
-  .fo-avatar img{width:100%;height:100%;object-fit:cover;}
+  .fo-avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;}
   .fo-pencil{all:unset;cursor:pointer;position:absolute;bottom:-2px;right:-2px;width:30px;height:30px;border-radius:50%;background:var(--panel);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;}
   .fo-team.b .fo-pencil{right:auto;left:-2px;border-color:var(--red);}
   .fo-name{font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:26px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;}
@@ -523,7 +523,7 @@
   .fo-roster-strip{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
   .fo-roster-strip.b{justify-content:flex-end;}
   .fo-mini{width:34px;height:34px;background:#1C1C20;border:2px solid var(--border);box-sizing:border-box;flex-shrink:0;overflow:hidden;clip-path:polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);}
-  .fo-mini img{width:100%;height:100%;object-fit:cover;}
+  .fo-mini img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;}
   .fo-vs{width:1px;background:var(--border-2);align-self:stretch;position:relative;z-index:1;flex-shrink:0;}
   .fo-vs-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg);border:3px solid var(--red);border-radius:50%;width:58px;height:58px;display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-weight:700;font-size:15px;color:var(--red);}
   @media (max-width:760px){ .fo-vs{display:none;} }
@@ -549,7 +549,7 @@
   /* Small octagon ring (division color) behind each bout-card fighter photo. */
   .fo-fighter-ring{width:84px;height:84px;margin:0 auto 10px;padding:3px;box-sizing:border-box;clip-path:polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);}
   .fo-fighter-av{width:100%;height:100%;background:#0F0F12;box-sizing:border-box;overflow:hidden;clip-path:polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);}
-  .fo-fighter-av img{width:100%;height:100%;object-fit:cover;}
+  .fo-fighter-av img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;}
   .fo-fighter-name-row{display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:4px;}
   .fo-fighter-name{font-family:'Oswald',sans-serif;font-size:13px;font-weight:700;line-height:1.15;}
   .fo-flag{width:16px;height:12px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,0.14);flex-shrink:0;}
@@ -818,7 +818,7 @@ function isChamp(f){ return !!(f && championById[f.id]); }
 function fighterDc(f){ return isBmf(f) ? BMF_COLOR : isChamp(f) ? "#D4AF37" : ((f && DIVISION_COLOR[f.announced_weight_class]) || "#D4AF37"); }
 function octagonAvatar(f, strokeColor, size){
   if (f && f.photo_url) {
-    return `<img src="${esc(f.photo_url)}" style="width:100%;height:100%;object-fit:cover;" alt="">`;
+    return `<img src="${esc(f.photo_url)}" style="width:100%;height:100%;object-fit:cover;object-position:50% 14%;" alt="">`;
   }
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${strokeColor}" stroke-width="1.6"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>`;
 }
@@ -1746,7 +1746,7 @@ function renderProfile(){
   const cell = (k, v) => `<div style="border-bottom:1px solid #18264A;padding:6px 0"><div class="tiny" style="letter-spacing:2px;color:#7A7A82;font-size:10px">${esc(k)}</div><div style="font-size:14px;color:#F5F2EA;margin-top:2px">${esc(String(v))}</div></div>`;
   const csv = (i) => cs[i][1];
   const det = [["AGE", age ?? "—"], ["HEIGHT", ht], ["WEIGHT", lbs], ["REACH", reach], ["STANCE", f.stance || "—"], ["TEAM", f.team || "—"], ["COUNTRY", f.nationality || "—"], ["STATUS", pk ? "Pick " + pk.pick_number : "Available"], [(f.announced_weight_class || "DIVISION").toUpperCase() + " BLOCK RANK", divRank ? "#" + divRank : "—"], ["OVERALL BLOCK RANK", fmtRank(overallRankById[f.id])], ["CONTROL / FIGHT", csv(3)], ["SUB A / FIGHT", csv(4)], ["REVERSALS / FIGHT", csv(5)], ["TD DEFENSE", csv(6)], ["FINISH RATE", csv(7)], ["FIGHTS / YEAR", csv(10)]];
-  const tiles = [["RECORD", fmtRecord(f)], ["WINS", f.wins ?? "—"], ["FINISHES", f.finishes ?? "—"], [cs[0][0], csv(0)], [cs[1][0], csv(1)], [cs[2][0], csv(2)], ["PROJ FANTASY PTS", fmtNum(projTot, 1)]];
+  const divN = fighters.filter((g) => divRankById[g.id] && g.announced_weight_class === f.announced_weight_class).length, poolN = Object.keys(overallRankById).length; const tiles = [["BLOCK RANK", fmtRank(overallRankById[f.id]) + (poolN ? " of " + poolN : "")], [(DIV_SHORT[f.announced_weight_class] || f.announced_weight_class || "DIVISION").toUpperCase() + " RANK", divRank ? "#" + divRank + " of " + divN : "—"], ["RECORD", fmtRecord(f)], ["WINS", f.wins ?? "—"], ["FINISHES", f.finishes ?? "—"], [cs[0][0], csv(0)], [cs[1][0], csv(1)], [cs[2][0], csv(2)], ["PROJ FANTASY PTS", fmtNum(projTot, 1)]];
   const fh = (t, r) => `<div class="sh"><span class="h" style="font-size:18px;color:var(--fg)">${t}</span>${r || ""}</div>`;
   const hh = dsk ? 420 : 340;
   root.innerHTML = `<div class="pbk" data-pact="close"></div><div class="ppn${dsk ? " wide" : ""}"><div style="position:relative;min-height:100%">
@@ -1756,7 +1756,7 @@ function renderProfile(){
   <div class="h" style="font-size:${dsk ? 56 : 32}px;font-weight:700;line-height:1.04;margin-top:8px;text-shadow:0 2px 12px rgba(0,0,0,.6)">${esc(f.full_name)}</div>${f.nickname ? `<div style="font-size:15px;color:#C4C1B8;margin-top:4px">“${esc(f.nickname)}”</div>` : ""}
   <div class="row" style="margin-top:12px;gap:10px;flex-wrap:wrap;align-items:center">${owner}${canPick ? `<button class="btn g" data-pact="select" style="min-width:200px;max-width:320px">SELECT FOR MY PICK</button>` : ""}</div>
   <div class="small mut" style="margin-top:10px">${nb ? `Next fight: <b>${esc(fmtShortDate(nb.date))}</b> vs ${esc(opp ? opp.full_name : "TBA")}${nb.title ? " · title fight" : ""}${nb.rumored ? ` <span class="rumtag">RUMORED</span>` : ""}` : "No fight booked yet"}</div></div></div>
-  <div style="display:grid;grid-template-columns:repeat(${dsk ? 7 : 2},minmax(0,1fr));gap:8px;margin-top:22px">${tiles.map((t, i) => `<div style="${!dsk && i === 6 ? "grid-column:span 2" : ""}">${octTileL(t[0], t[1], dc)}</div>`).join("")}</div>
+  <div style="display:grid;grid-template-columns:repeat(${dsk ? 5 : 2},minmax(0,1fr));gap:8px;margin-top:22px">${tiles.map((t, i) => `<div style="${!dsk && i === 8 ? "grid-column:span 2" : ""}">${octTileL(t[0], t[1], dc)}</div>`).join("")}</div>
   <div style="margin-top:20px">${ob(`<div style="display:grid;grid-template-columns:repeat(${dsk ? 4 : 2},minmax(0,1fr));gap:6px 18px">${det.map((d) => cell(d[0], d[1])).join("")}</div>`, { cls: "md", pad: "10px 18px", ol: dc + "aa", fill: `linear-gradient(155deg,${dc}38,${dc}10 60%,rgba(0,0,0,0)),#0F1A33` })}</div>
   <div style="display:grid;grid-template-columns:${dsk ? "minmax(0,1.5fr) minmax(0,1fr)" : "minmax(0,1fr)"};gap:${dsk ? 18 : 4}px;margin-top:6px;align-items:start"><div>${fh("FANTASY POINTS · PROJECTED PER FIGHT")}${ptab}</div><div>${fh("LATEST FEED")}${feed}<div style="height:16px"></div>${tapeBox}</div></div>
   ${fh("FIGHT LOG", "<span>Fantasy points per fight</span>")}${ob(`<div class="scroll"><table class="tbl"><tr><th>DATE</th><th style="text-align:left">OPPONENT</th><th>RES</th><th>METHOD</th><th>FPTS</th></tr>${logRows || `<tr><td colspan="5" class="dim" style="text-align:center">${perf === null ? "Loading fights…" : "No fight history on file."}</td></tr>`}</table></div>`, { cls: "md", pad: "8px 12px", ol: dc + "aa", fill: `linear-gradient(155deg,${dc}38,${dc}10 60%,rgba(0,0,0,0)),#0F1A33` })}<div style="height:30px"></div></div></div></div>`;

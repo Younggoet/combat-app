@@ -257,7 +257,7 @@ function toast(t){const e=document.createElement('div');e.className='toast';e.te
 function profBadge(p,S){p=p||{};const c=p.color||'#D4AF37',kind=p.shape||'octagon',name=p.name||'',photo=p.photo,I=ini(name);
  const OCT='polygon(30% 0%,70% 0%,100% 30%,100% 70%,70% 100%,30% 100%,0% 70%,0% 30%)';
  const bg='radial-gradient(circle at 35% 28%,#fff 0%,'+c+' 55%,#000 130%)';
- const inner='position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:700 '+Math.round(S*.32)+'px Oswald;color:'+c+';background:#0F0F12'+(photo?' url("'+esc(photo)+'") center/cover no-repeat':'')+';';
+ const inner='position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:700 '+Math.round(S*.32)+'px Oswald;color:'+c+';background:#0F0F12'+(photo?' url("'+esc(photo)+'") center 14%/cover no-repeat':'')+';';
  const txt=photo?'':esc(I);let deco='',outer,inr;
  if(kind==='octagon'){outer='clip-path:'+OCT+';background:'+bg+';padding:3.6%';inr=inner+'clip-path:'+OCT}
  else{outer='border-radius:50%;background:'+bg+';padding:'+(kind==='ring'?'8.5%':'12%');inr=inner+'border-radius:50%';
