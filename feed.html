@@ -198,7 +198,11 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .poll{margin:10px 8px 6px;display:flex;flex-direction:column;gap:8px}.po{position:relative;overflow:hidden;min-height:44px;border-radius:12px;border:1px solid var(--line,#2a3558);background:transparent;color:var(--ink,#fff);text-align:left;padding:0 14px;display:flex;align-items:center;justify-content:space-between;font:600 15px Inter;cursor:pointer}.po.r i{position:absolute;left:0;top:0;bottom:0;background:rgba(212,175,55,.22)}.po.r.m{border-color:#D4AF37}.po span,.po b{position:relative}.poll small{opacity:.65;font-size:12px}
 .emo{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.emo button{font-size:22px;background:none;border:0;padding:4px 6px;cursor:pointer}.pbuild{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pin{height:42px;border-radius:12px;border:1px solid var(--line,#2a3558);background:var(--bg,#0A1124);color:var(--ink,#fff);padding:0 14px;font:400 15px Inter}.t.on{background:#D4AF37;color:#1a1405}.act2.sv{color:#D4AF37}
 .lb{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center}.lb img{max-width:100%;max-height:100%}
-.emo[hidden],.spb[hidden],.spo[hidden]{display:none!important}.pn2{overflow-x:hidden;box-sizing:border-box}.pn2 .tools{flex-wrap:wrap;gap:8px}.pn2 .tools .cnt{margin-left:auto}.pin{width:100%;box-sizing:border-box}.pn2 .t{white-space:nowrap}.pbuild .t{height:38px;border-radius:99px;border:1px solid var(--line,#2a3558);background:transparent;color:var(--ink,#fff);font:600 12px Oswald;letter-spacing:.12em;cursor:pointer}.pn2 .tools .t.on{background:#D4AF37!important;color:#1a1405!important}</style>
+.emo[hidden],.spb[hidden],.spo[hidden]{display:none!important}.pn2{overflow-x:hidden;box-sizing:border-box}.pn2 .tools{flex-wrap:wrap;gap:8px}.pn2 .tools .cnt{margin-left:auto}.pin{width:100%;box-sizing:border-box}.pn2 .t{white-space:nowrap}.pbuild .t{height:38px;border-radius:99px;border:1px solid var(--line,#2a3558);background:transparent;color:var(--ink,#fff);font:600 12px Oswald;letter-spacing:.12em;cursor:pointer}.pn2 .tools .t.on{background:#D4AF37!important;color:#1a1405!important}.pick{margin:4px 8px 4px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#ffffff06}.ptl{font:700 12px Oswald;letter-spacing:.2em;color:var(--gold2);margin-bottom:8px}
+.bar2{display:flex;height:30px;border-radius:99px;overflow:hidden;font:700 13px Oswald;letter-spacing:.06em}.bar2 span{display:grid;align-items:center;padding:0 12px;min-width:0}.bar2 .l{background:var(--L)}.bar2 .r{background:var(--R);text-align:right;justify-items:end}
+.pkr{display:flex;gap:8px;margin:10px 0 8px}.pk{flex:1;height:42px;border-radius:99px;border:2px solid;background:transparent;font:700 14px Oswald;letter-spacing:.1em;cursor:pointer}.pk.L{border-color:var(--L)}.pk.R{border-color:var(--R)}.pk.L.on{background:var(--L)}.pk.R.on{background:var(--R)}.pk:disabled,.pill:disabled{opacity:.5}
+.pm{display:flex;gap:6px;flex-wrap:wrap}.pm .pill{height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:#ffffff08;font:600 13px Inter;cursor:pointer}.pm .pill.on{border-color:#D4AF37;color:var(--gold2)}
+@media(max-width:480px){[data-share] span{display:none}.acts{gap:6px}}</style>
 </head>
 <body>
 <header class="dtop"><a class="brand" href="index.html">COMBAT</a><nav aria-label="Main"><a href="index.html">Combat</a><a href="index.html">Fantasy</a><a href="scores.html">Upcoming/Live</a><a href="#" aria-current="page">Feed</a><a href="index.html">Me</a></nav><span class="me" aria-label="Your profile" id="meD"></span></header>
@@ -247,7 +251,7 @@ const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)
 const ago=t=>{const s=Math.max(1,(Date.now()-new Date(t))/1000);if(s<3600)return Math.max(1,Math.floor(s/60))+'m';if(s<86400)return Math.floor(s/3600)+'h';if(s<604800)return Math.floor(s/86400)+'d';const d=new Date(t);return MON[d.getMonth()]+' '+d.getDate()};
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let SAVED=lsGet('cb_saved',[]),U=null,PROF=null,FOLLOW=lsGet('cb_follow',[]),cur='all',chip='all',POSTS=[],SHOWN=20,AUTH={},STATS={};
+let TAKE=null,PICKS={},REC=null,LEAGUE=[],SAVED=lsGet('cb_saved',[]),U=null,PROF=null,FOLLOW=lsGet('cb_follow',[]),cur='all',chip='all',POSTS=[],SHOWN=20,AUTH={},STATS={};
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 /* the user's own chosen profile shape, colour and photo */
 function profBadge(p,S){p=p||{};const c=p.color||'#D4AF37',kind=p.shape||'octagon',name=p.name||'',photo=p.photo,I=ini(name);
@@ -292,7 +296,18 @@ function eventCard(e){const fin=e.done,m=e.main;
  <div class="vs"><div class="fgt">${oc(ini(m.an),wcol(m.wc))}<b class="${fin&&m.wb?'lose':''}">${fin&&m.wa?'&check; ':''}${esc(m.an)}</b><small>${esc(m.ra||'')}</small></div><div class="vsm">VS</div><div class="fgt">${oc(ini(m.bn),wcol(m.wc))}<b class="${fin&&m.wa?'lose':''}">${fin&&m.wb?'&check; ':''}${esc(m.bn)}</b><small>${esc(m.rb||'')}</small></div></div>
  <div class="cta"><span>LIVE STATS &rsaquo;</span></div></div>`;
  const txt=fin?`Final stats are up for <b>${esc(e.hl)}</b>. Every fight has points, the live feed and coverage.`:`<b>${esc(m.an)}</b> vs <b>${esc(m.bn)}</b> headlines ${e.w==='Sat'?'Saturday':e.w}. ${e.n} ${e.n==1?'fight':'fights'} on the card, with tale of the tape and fantasy points.`;
- return `<article class="post" style="--c:${O.ufc.c}"><div class="pi">${head('ufc','UFC','Combat',e.done?ago(e.et):'Next up',{ver:1,follow:1})}<div class="txt">${txt}</div>${body}<div style="height:14px"></div></div></article>`}
+ return `<article class="post" style="--c:${O.ufc.c}"><div class="pi">${head('ufc','UFC','Combat',e.done?ago(e.et):'Next up',{ver:1,follow:1})}<div class="txt">${txt}</div>${body}${fin?'':pickHtml(e)}<div style="height:14px"></div></div></article>`}
+function pickHtml(e){const m=e.main,c=PICKS[m.id]||{},lock=m.st!=='scheduled',na=(c[m.fa]||{}).picks||0,nb=(c[m.fb]||{}).picks||0,tot=na+nb,pa=tot?Math.round(na*100/tot):50,mine=c.__mine,mm=c.__m,last=n=>String(n).split(' ').slice(-1)[0];
+ const methods=[['ko','KO/TKO'],['sub','Submission'],['dec','Decision']];
+ return `<div class="pick"><div class="ptl">WHO WINS?</div><div class="bar2"><span class="l" style="flex:${na||1}">${tot?pa+'%':''}</span><span class="r" style="flex:${nb||1}">${tot?(100-pa)+'%':''}</span></div>
+ <div class="pkr">${[[m.fa,m.an,'L'],[m.fb,m.bn,'R']].map(([id,nm,sd])=>`<button class="pk ${sd} ${mine===id?'on':''}" ${lock?'disabled':''} data-pf="${id}" data-b="${m.id}">${mine===id?'&check; ':''}${esc(last(nm)).toUpperCase()}</button>`).join('')}</div>
+ <div class="pills pm">${methods.map(([k,t])=>`<button class="pill ${mm===k?'on':''}" ${lock?'disabled':''} data-pm="${k}" data-b="${m.id}">${t}</button>`).join('')}</div>
+ <div class="src" style="margin:8px 0 0">${lock?'Picks are closed.':tot+' pick'+(tot==1?'':'s')+' so far. Closes at first bell.'}${REC&&REC.total?' Your record: '+REC.correct+' of '+REC.total+' correct.':''}</div></div>`}
+function takeCard(t){const v=[t.votes_a,t.votes_b].map(Number),tot=v[0]+v[1],done=t.mine!=null,o=[t.opt_a,t.opt_b];
+ return `<article class="post" style="--c:#D4AF37"><div class="pi">${head('me','Hot take','Combat','Today',{})}<div class="txt" style="font:600 19px/1.25 Inter"><b>${esc(t.question)}</b></div>
+ <div class="poll" data-take="${t.id}">${o.map((x,i)=>done?`<div class="po r ${t.mine===i?'m':''}"><i style="width:${tot?Math.round(v[i]*100/tot):0}%"></i><span>${esc(x)}</span><b>${tot?Math.round(v[i]*100/tot):0}%</b></div>`:`<button class="po" data-tv="${i}"><span>${esc(x)}</span></button>`).join('')}<small>${tot} vote${tot==1?'':'s'}${done?'':' &middot; vote to see the results'}</small></div><div style="height:6px"></div></div></article>`}
+function leagueCard(x){const trade=x.kind==='trade';
+ return `<article class="post" style="--c:#D4AF37"><div class="pi">${head('me',x.league_name,trade?'Trade':'Draft',ago(x.at),{})}<div class="txt">${trade?`<b>${esc(x.team_a||'A team')}</b> traded <b>${esc(x.sends||'a fighter')}</b> to <b>${esc(x.team_b||'another team')}</b> for <b>${esc(x.gets||'a fighter')}</b>.`:'The draft is complete. Rosters are set.'}</div><div style="height:12px"></div></div></article>`}
 /* ---------- data ---------- */
 const NEWSORG=[[/\bufc\b/i,'ufc'],[/\bbkfc\b|bare knuckle/i,'bkfc'],[/\bpfl\b/i,'pfl'],[/\bksw\b/i,'ksw'],[/oktagon/i,'oktagon'],[/\blfa\b/i,'lfa'],[/cage warriors/i,'cw'],[/rizin/i,'rizin'],[/\bone (championship|fight night)|one 1\d\d/i,'one'],[/\braf\b|real american/i,'raf']];
 const RUM=/\b(rumou?r|reportedly|per sources|sources say|expected to|targeting|eyeing|in talks|linked to|being discussed|plans to|set to)\b/i;
@@ -313,8 +328,12 @@ async function loadAll(){
  posts.forEach(p=>{p.t='post';p.ts=new Date(p.created_at).getTime();p.fighters=(p.fighter_ids||[]).map(i=>FM[i]).filter(Boolean)});
  if(posts.length){const s=await sb.rpc('feed_stats',{ids:posts.map(p=>p.id)});(s.data||[]).forEach(x=>STATS[x.post_id]=x);const pl=posts.filter(p=>p.poll).map(p=>p.id);if(pl.length){const pc=await sb.rpc('feed_poll_counts',{ids:pl});(pc.data||[]).forEach(x=>{(POLLS[x.post_id]=POLLS[x.post_id]||{})[x.option]={votes:Number(x.votes),mine:x.mine}})}}
  const news=(nw.data||[]).map(n=>{const h=n.title+' '+(n.description||''),o=(NEWSORG.find(([re])=>re.test(n.title))||[])[1]||null;return{...n,t:'news',org:o,rumor:RUM.test(n.title),ts:new Date(n.pub_date).getTime()}});
+ PICKS={};const bid=(ev||[]).filter(e=>!e.done).map(e=>e.main.id);
+ if(bid.length){try{const pr=await sb.rpc('feed_pick_counts',{ids:bid});(pr.data||[]).forEach(x=>{const o=PICKS[x.bout_id]=PICKS[x.bout_id]||{};o[x.fighter_id]={picks:Number(x.picks)};if(x.mine_fighter){o.__mine=x.mine_fighter;o.__m=x.mine_method}})}catch(e){}}
+ try{const tk=await sb.rpc('feed_take_today');TAKE=(tk.data||[])[0]||null}catch(e){TAKE=null}
+ LEAGUE=[];REC=null;if(U){try{const la=await sb.rpc('feed_league_activity');LEAGUE=(la.data||[]).map(x=>({...x,t:'league',ts:new Date(x.at).getTime()}));const rc=await sb.rpc('feed_my_pick_record');REC=(rc.data||[])[0]||null;if(REC){REC.correct=Number(REC.correct);REC.total=Number(REC.total)}}catch(e){}}
  const evs=(ev||[]).map(e=>({...e,et:e.t,t:'event',ts:e.t}));
- POSTS=[...posts,...news,...evs].sort((a,b)=>b.ts-a.ts);
+ POSTS=[...posts,...news,...evs,...LEAGUE,...(TAKE?[{t:'take',ts:Date.now()+1e10,...TAKE}]:[])].sort((a,b)=>b.ts-a.ts);
  rail(ev||[]);render()}
 async function loadEvents(){
  const from=new Date(Date.now()-14*864e5).toISOString().slice(0,10);
@@ -325,22 +344,23 @@ async function loadEvents(){
  const rec=f=>f.pro_wins!=null?f.pro_wins+'-'+(f.pro_losses||0)+(f.pro_draws?'-'+f.pro_draws:''):'';
  const all=Object.values(g).map(x=>{const L=x.list.sort((a,b)=>(a.bout_order||99)-(b.bout_order||99)),b=L[0],A=FMx[b.fighter_a],B=FMx[b.fighter_b],[y,mo,d]=x.iso.split('-').map(Number),dt=new Date(y,mo-1,d),done=L.every(z=>z.status==='completed');
   return{id:x.iso+x.name,iso:x.iso,hl:String(x.name).replace(/^Polymarket\s+/i,''),n:L.length,done,live:L.some(z=>z.status==='live'),w:DOW[dt.getDay()],d:MON[mo-1]+' '+d,t:done?dt.getTime()+864e5:Math.min(Date.now(),dt.getTime())-1000,
-   main:{id:b.id,an:A.full_name,bn:B.full_name,ra:rec(A),rb:rec(B),wc:b.weight_class,rds:b.scheduled_rounds||(b.is_title_fight?5:3),wa:b.winner_id===A.id,wb:b.winner_id===B.id}}});
+   main:{id:b.id,fa:b.fighter_a,fb:b.fighter_b,st:b.status,an:A.full_name,bn:B.full_name,ra:rec(A),rb:rec(B),wc:b.weight_class,rds:b.scheduled_rounds||(b.is_title_fight?5:3),wa:b.winner_id===A.id,wb:b.winner_id===B.id}}});
  const up=all.filter(e=>!e.done).slice(0,3),fin=all.filter(e=>e.done).sort((a,b)=>a.iso<b.iso?1:-1).slice(0,2);
  return [...up,...fin]}
 function rail(ev){const row=e=>`<div class="row2 lk" data-go="${e.main.id}" style="cursor:pointer"><div><b>${esc(e.hl)}</b><small>${esc(e.main.an)} vs ${esc(e.main.bn)}</small></div><div>${e.done?'<span style="color:var(--gold2)">STATS</span>':e.d}</div></div>`;
  const u=ev.filter(e=>!e.done),f=ev.filter(e=>e.done);
  $('rail').innerHTML=(u.length?`<div class="card"><h4>UPCOMING CARDS</h4>${u.map(row).join('')}</div>`:'')+(f.length?`<div class="card"><h4>FINAL</h4>${f.map(row).join('')}</div>`:'')}
 function filtered(){return POSTS.filter(p=>{
+ if(p.t==='take')return cur==='all'&&chip==='all';
+ if(p.t==='league')return cur==='me'||chip==='league'||(cur==='all'&&chip==='all');
+ if(chip==='league'||cur==='me')return false;
  if(cur!=='all'&&cur!=='me'){const o=p.t==='event'?'ufc':p.org;if(o!==cur)return false}
- if(cur==='me'){return false}
  if(chip==='fans')return p.t==='post';if(chip==='news')return p.t==='news'&&!p.rumor;if(chip==='rumors')return p.t==='news'&&p.rumor;if(chip==='results')return p.t==='event'&&p.done;
  if(chip==='following'){const o=p.t==='event'?'ufc':p.org;return o&&FOLLOW.includes(o)}return true})}
-function render(){tiles();$('fl').innerHTML=[['all','FOR YOU'],['following','FOLLOWING'],['fans','FANS'],['news','NEWS'],['rumors','RUMORS'],['results','RESULTS']].map(([k,t])=>`<button class="fc ${chip===k?'on':''}" data-chip="${k}">${t}</button>`).join('');
+function render(){tiles();$('fl').innerHTML=[['all','FOR YOU'],['following','FOLLOWING'],['league','MY LEAGUES'],['fans','FANS'],['news','NEWS'],['rumors','RUMORS'],['results','RESULTS']].map(([k,t])=>`<button class="fc ${chip===k?'on':''}" data-chip="${k}">${t}</button>`).join('');
  const L=filtered(),sh=L.slice(0,SHOWN);
- if(cur==='me'){$('feed').innerHTML='<div class="empty">Posts from the leagues you are in show up here soon. For now, open Fantasy to see your leagues.</div>';return}
- $('feed').innerHTML=sh.length?sh.map(p=>p.t==='post'?userCard(p):p.t==='news'?newsCard(p):eventCard(p)).join('')+(L.length>SHOWN?'<button class="more" id="more">SHOW MORE</button>':''):
-  `<div class="empty">${chip==='following'?'Follow an organization with the + Follow button and its posts show up here.':'Nothing here yet.'}</div>`}
+ $('feed').innerHTML=sh.length?sh.map(p=>p.t==='post'?userCard(p):p.t==='news'?newsCard(p):p.t==='take'?takeCard(p):p.t==='league'?leagueCard(p):eventCard(p)).join('')+(L.length>SHOWN?'<button class="more" id="more">SHOW MORE</button>':''):
+  `<div class="empty">${(chip==='league'||cur==='me')?(U?'No league activity yet. Finished drafts and accepted trades in your leagues show up here.':'Sign in to see what is happening in your leagues.'):chip==='following'?'Follow an organization with the + Follow button and its posts show up here.':'Nothing here yet.'}</div>`}
 /* ---------- interactions ---------- */
 async function needUser(){if(!U){toast('Sign in to do that');setTimeout(()=>{try{top.location.href='login.html?redirect=index.html'}catch(e){location.href='login.html?redirect=index.html'}},900);return false}return true}
 document.addEventListener('click',async e=>{const t=e.target;
@@ -359,9 +379,16 @@ document.addEventListener('click',async e=>{const t=e.target;
  const sp0=t.closest('[data-spo]');if(sp0){sp0.hidden=true;sp0.nextElementSibling.hidden=false;return}
  const vt=t.closest('[data-vote]');if(vt){if(!await needUser())return;const pid=vt.closest('[data-poll]').dataset.poll,i=+vt.dataset.vote,r=await sb.from('feed_poll_votes').insert({post_id:pid,option:i});if(r.error){toast('Could not save your vote');return}(POLLS[pid]=POLLS[pid]||{})[i]={votes:(((POLLS[pid]||{})[i]||{}).votes||0)+1,mine:true};render();return}
  const im=t.closest('.media img');if(im){const lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img src="'+esc(im.src)+'" alt="">';lb.onclick=()=>lb.remove();document.body.appendChild(lb);return}
+ const tv=t.closest('[data-tv]');if(tv){if(!await needUser())return;const i=+tv.dataset.tv,r=await sb.from('feed_take_votes').insert({take_id:TAKE.id,choice:i});if(r.error){toast('Could not save your vote');return}TAKE.mine=i;TAKE[i?'votes_b':'votes_a']=Number(TAKE[i?'votes_b':'votes_a'])+1;POSTS.forEach(p=>{if(p.t==='take')Object.assign(p,TAKE)});render();return}
+ const pf=t.closest('[data-pf]');if(pf){if(!await needUser())return;await savePick(pf.dataset.b,pf.dataset.pf,null);return}
+ const pm=t.closest('[data-pm]');if(pm){if(!await needUser())return;const c=PICKS[pm.dataset.b]||{};if(!c.__mine){toast('Pick a fighter first');return}await savePick(pm.dataset.b,c.__mine,pm.dataset.pm);return}
  const mn=t.closest('[data-menu]');if(mn){openMenu(mn.dataset.menu);return}
  if(t.closest('#fab')){openCompose();return}
  if(t.id==='bk'||t.id==='bk2'){closeSheets();return}});
+async function savePick(b,f,m){const c=PICKS[b]=PICKS[b]||{},old=c.__mine,om=c.__m,keep=m||(old===f?c.__m:null);
+ if(old&&c[old])c[old].picks=Math.max(0,(c[old].picks||1)-1);(c[f]=c[f]||{picks:0}).picks=(c[f].picks||0)+1;c.__mine=f;c.__m=keep;render();
+ const r=await sb.from('fight_picks').upsert({bout_id:b,user_id:U.id,fighter_id:f,method:keep||null},{onConflict:'bout_id,user_id'});
+ if(r.error){toast(String(r.error.message).includes('row-level')?'Picks are closed for this fight':'Could not save your pick');await loadAll()}}
 function closeSheets(){$('sheet').classList.remove('on');$('sheet2').classList.remove('on')}
 /* comments */
 const OPENCM={};
