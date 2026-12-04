@@ -1695,11 +1695,23 @@ const perfById = {};
 function ensurePerf(id){
   if (perfById[id] !== undefined) return;
   perfById[id] = null;
-  sb.from("performances").select("bout_date,result,method,fantasy_points,end_round").eq("fighter_id", id).order("bout_date", { ascending: false }).limit(60)
-    .then(({ data, error }) => {
+  sb.from("performances").select("bout_id,bout_date,result,method,fantasy_points,end_round").eq("fighter_id", id).order("bout_date", { ascending: false }).limit(80)
+    .then(async ({ data, error }) => {
       const seen = new Set(), out = [];
-      (error ? [] : (data || [])).forEach((p) => { if (seen.has(p.bout_date)) return; seen.add(p.bout_date); out.push(p); });
-      perfById[id] = out.slice(0, 5);
+      (error ? [] : (data || [])).forEach((p) => { const k = p.bout_date + "|" + p.bout_id; if (seen.has(k)) return; seen.add(k); out.push(p); });
+      try {
+        const bids = out.map((p) => p.bout_id).filter(Boolean);
+        if (bids.length) {
+          const { data: bs } = await sb.from("bouts").select("id,fighter_a,fighter_b,method,end_round,end_time").in("id", bids);
+          const bm = {}; (bs || []).forEach((b) => { bm[b.id] = b; });
+          const oppIds = [...new Set((bs || []).map((b) => (b.fighter_a === id ? b.fighter_b : b.fighter_a)).filter(Boolean))];
+          const nm = {}; oppIds.forEach((o) => { if (fightersById[o]) nm[o] = fightersById[o].full_name; });
+          const need = oppIds.filter((o) => !nm[o]);
+          if (need.length) { const { data: fs } = await sb.from("fighters").select("id,full_name").in("id", need); (fs || []).forEach((f) => { nm[f.id] = f.full_name; }); }
+          out.forEach((p) => { const b = bm[p.bout_id]; if (!b) return; p.opp = nm[b.fighter_a === id ? b.fighter_b : b.fighter_a] || ""; p.method = p.method || b.method; p.end_round = p.end_round || b.end_round; p.end_time = b.end_time; });
+        }
+      } catch (e) { console.error(e); }
+      perfById[id] = out;
     }, () => { perfById[id] = []; });
 }
 const octTileL = (l, v, c) => ob(`<div class="tiny" style="letter-spacing:1.5px;color:var(--gold2);text-align:center">${esc(String(l))}</div><div class="h" style="font-size:26px;line-height:1.15;text-align:center;color:#F5F2EA">${esc(String(v))}</div>`, { cls: "sm", pad: "9px 12px", ol: (c || "#D4AF37") + "aa", fill: `linear-gradient(155deg,${c || "#D4AF37"}38,${c || "#D4AF37"}10 60%,rgba(0,0,0,0)),#0F1A33` });
@@ -1726,9 +1738,9 @@ function renderProfile(){
     ["FINISHES", f.finishes ?? "—"], ["WINS", f.wins ?? "—"], ["FIGHTS / YEAR", fmtFightsPerYear(f)], ["PROJ FANTASY PTS", fmtNum(projectedFPById[f.id], 1)]];
   const form = formById[f.id] || [], perf = perfById[f.id];
   const logRows = (perf && perf.length ? perf : []).map((p) => {
-    const fm = form.find((x) => x.bout_date === p.bout_date), o = fm && fightersById[fm.opponent_id];
+    const fm = form.find((x) => x.bout_date === p.bout_date), o = fm && fightersById[fm.opponent_id], oname = p.opp || (o ? o.full_name : "");
     const rl = String(p.result || "").charAt(0).toUpperCase(), w = rl === "W";
-    return `<tr><td class="dim">${esc(fmtShortDate(p.bout_date))}</td><td style="font-weight:600;text-align:left">${esc(o ? o.full_name : "—")}</td><td style="color:${w ? "var(--green)" : rl === "L" ? "var(--redl)" : "var(--dim)"};font-weight:700">${esc(rl || "—")}</td><td>${esc(fmtMethod(p.method))}</td><td class="h gold" style="font-size:16px">${p.fantasy_points == null ? "—" : fmtNum(p.fantasy_points, 1)}</td></tr>`;
+    return `<tr><td class="dim">${esc(fmtShortDate(p.bout_date))}</td><td style="font-weight:600;text-align:left">${esc(oname || "—")}</td><td style="color:${w ? "var(--green)" : rl === "L" ? "var(--redl)" : "var(--dim)"};font-weight:700">${esc(rl || "—")}</td><td>${esc(fmtMethod(p.method))}</td><td class="h gold" style="font-size:16px">${p.fantasy_points == null ? "—" : fmtNum(p.fantasy_points, 1)}</td></tr>`;
   }).join("");
   const owner = pk ? `<span class="tag" style="color:var(--gold2)">${esc(teamName(pk.team_id).toUpperCase())}</span>` : `<span class="tag ph">No owner</span>`;
   const canPick = isMyTurnNow() && !pk;
@@ -1759,7 +1771,7 @@ function renderProfile(){
   <div style="display:grid;grid-template-columns:repeat(${dsk ? 5 : 2},minmax(0,1fr));gap:8px;margin-top:22px">${tiles.map((t, i) => `<div style="${!dsk && i === 8 ? "grid-column:span 2" : ""}">${octTileL(t[0], t[1], dc)}</div>`).join("")}</div>
   <div style="margin-top:20px">${ob(`<div style="display:grid;grid-template-columns:repeat(${dsk ? 4 : 2},minmax(0,1fr));gap:6px 18px">${det.map((d) => cell(d[0], d[1])).join("")}</div>`, { cls: "md", pad: "10px 18px", ol: dc + "aa", fill: `linear-gradient(155deg,${dc}38,${dc}10 60%,rgba(0,0,0,0)),#0F1A33` })}</div>
   <div style="display:grid;grid-template-columns:${dsk ? "minmax(0,1.5fr) minmax(0,1fr)" : "minmax(0,1fr)"};gap:${dsk ? 18 : 4}px;margin-top:6px;align-items:start"><div>${fh("FANTASY POINTS · PROJECTED PER FIGHT")}${ptab}</div><div>${fh("LATEST FEED")}${feed}<div style="height:16px"></div>${tapeBox}</div></div>
-  ${fh("FIGHT LOG", "<span>Fantasy points per fight</span>")}${ob(`<div class="scroll"><table class="tbl"><tr><th>DATE</th><th style="text-align:left">OPPONENT</th><th>RES</th><th>METHOD</th><th>FPTS</th></tr>${logRows || `<tr><td colspan="5" class="dim" style="text-align:center">${perf === null ? "Loading fights…" : "No fight history on file."}</td></tr>`}</table></div>`, { cls: "md", pad: "8px 12px", ol: dc + "aa", fill: `linear-gradient(155deg,${dc}38,${dc}10 60%,rgba(0,0,0,0)),#0F1A33` })}<div style="height:30px"></div></div></div></div>`;
+  ${fh("FIGHT LOG", "<span>Fantasy points per fight</span>")}${ob(`<div class="scroll" style="max-height:460px;overflow-y:auto"><table class="tbl"><tr><th>DATE</th><th style="text-align:left">OPPONENT</th><th>RES</th><th>METHOD</th><th>FPTS</th></tr>${logRows || `<tr><td colspan="5" class="dim" style="text-align:center">${perf === null ? "Loading fights…" : "No fight history on file."}</td></tr>`}</table></div>`, { cls: "md", pad: "8px 12px", ol: dc + "aa", fill: `linear-gradient(155deg,${dc}38,${dc}10 60%,rgba(0,0,0,0)),#0F1A33` })}<div style="height:30px"></div></div></div></div>`;
 }
 document.getElementById("profRoot").addEventListener("click", (e) => {
   const el = e.target.closest("[data-pact]"); if (!el) return;
