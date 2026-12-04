@@ -215,8 +215,10 @@ function card(e,fin){
  if(L)ch.push('<span class="chip r">LIVE</span>');
  ch.push(m?`<button class="chip t lsb" data-go="${m.id}">LIVE STATS \u203a</button>`:'');
  let x='';
- if(e.bouts&&e.bouts.length){const op=isOpen(e,fin);x=`<button class="xb" data-x="${e.id}">${op?'HIDE FULL CARD ▴':'VIEW FULL CARD ▾'}</button>`;
-  if(op)x+='<div class="fc">'+e.bouts.map((r,i)=>`${i===0?'<h4>MAIN EVENT</h4>':i===1?'<h4>CARD</h4>':''}<div class="rowl" data-go="${r.id}"><b class="${r.wb?'lose':''}">${r.wa?'\u2713 ':''}${esc(r.an)}<small style="display:block;color:var(--mute);font-weight:500">${r.ra||''}</small>${tape(r.aid,1)}</b><span>${esc(r.wc||'')}<br>${r.rds||''} RDS${r.status==='live'?'<i class="lv">LIVE</i>':''}${r.status==='completed'?'<br>'+esc((r.wa?r.an:r.wb?r.bn:'')+(r.meth?' \u00b7 '+r.meth:'')):''}<button class="lsb" data-go="${r.id}">LIVE STATS \u203a</button></span><b class="${r.wa?'lose':''}">${r.wb?'\u2713 ':''}${esc(r.bn)}<small style="display:block;color:var(--mute);font-weight:500">${r.rb||''}</small>${tape(r.bid,1)}</b></div>`).join('')+'</div>'}
+ const RW=r=>`<div class="rowl" data-go="${r.id}"><b class="${r.wb?'lose':''}">${r.wa?'\u2713 ':''}${esc(r.an)}<small style="display:block;color:var(--mute);font-weight:500">${r.ra||''}</small>${tape(r.aid,1)}</b><span>${esc(r.wc||'')}<br>${r.rds||''} RDS${r.status==='live'?'<i class="lv">LIVE</i>':''}${r.status==='completed'?'<br>'+esc((r.wa?r.an:r.wb?r.bn:'')+(r.meth?' \u00b7 '+r.meth:'')):''}<button class="lsb" data-go="${r.id}">LIVE STATS \u203a</button></span><b class="${r.wa?'lose':''}">${r.wb?'\u2713 ':''}${esc(r.bn)}<small style="display:block;color:var(--mute);font-weight:500">${r.rb||''}</small>${tape(r.bid,1)}</b></div>`;
+ if(e.bouts&&e.bouts.length){const MC=5,mc=e.bouts.slice(1,MC),rest=e.bouts.slice(MC),op=isOpen(e,fin);
+  if(mc.length)x+='<div class="fc"><h4>MAIN CARD</h4>'+mc.map(RW).join('')+'</div>';
+  if(rest.length){x+=`<button class="xb" data-x="${e.id}">${op?'HIDE FULL CARD ▴':'SHOW FULL CARD · '+rest.length+' MORE ▾'}</button>`;if(op)x+='<div class="fc"><h4>PRELIMS</h4>'+rest.map(RW).join('')+'</div>'}}
  return `<div class="card f-${e.o} ${L?'live':''}" style="--c:${o.c}"><div class="in"><div class="hd">${bd(e.o)}<b>${o.n}</b><span class="when">${when}</span></div><div class="ttl">${esc(e.hl)}</div>${body}<div class="chips">${ch.join('')}</div>${x}</div></div>`;
 }
 function col(k,items,fin){

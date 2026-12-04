@@ -64,7 +64,7 @@ button{font:inherit;color:inherit}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:14px 0 12px;position:relative}
 .fgt{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
 .fgt .oc{width:92px;height:92px;position:relative;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:radial-gradient(circle at 35% 28%,#fff 0%,var(--c) 55%,#000 130%);display:grid;place-items:center;filter:drop-shadow(0 4px 10px #0008)}
-.fgt .oc i{position:absolute;inset:3.6%;background:#0F0F12;clip-path:inherit;display:grid;place-items:center;font:700 30px Oswald;font-style:normal;color:var(--c)}
+.fgt .nk{color:var(--gold2);font-style:italic}.fgt .oc i{position:absolute;inset:3.6%;background:#0F0F12;clip-path:inherit;display:grid;place-items:center;font:700 30px Oswald;font-style:normal;color:var(--c)}
 .fgt b{font:700 18px/1.05 Oswald;letter-spacing:.03em}
 .fgt small{color:var(--mute);font-size:12px}
 .vsm{font:700 30px Oswald;letter-spacing:.1em;background:linear-gradient(#F2D675,#D4AF37 55%,#9C7A1E);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -276,7 +276,7 @@ const I={
  ck:'<svg class="ver" viewBox="0 0 24 24"><path d="M12 1l3 2.2 3.7-.2 1.3 3.5 3 2.2-1.2 3.5 1.2 3.5-3 2.2-1.3 3.5-3.7-.2L12 23l-3-2.2-3.7.2L4 17.5l-3-2.2L2.2 12 1 8.5l3-2.2L5.3 2.8 9 3z" fill="#D4AF37"/><path d="M7.5 12.3l3 3 6-6.6" stroke="#1a1405" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 const fmtText=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a class="lnk" href="$1" target="_blank" rel="noopener nofollow">$1</a>').replace(/(^|\s)([#@][A-Za-z0-9_]{2,30})/g,'$1<span class="htag">$2</span>').replace(/\n/g,'<br>');
 function head(k,title,who,t,opts){opts=opts||{};return `<div class="ph">${bd(k)}<div class="pn"><b>${esc(title)}</b><small>${opts.avatar||''}<span class="nm">${who}</span>${opts.ver?I.ck:''}<span>&bull; ${t}</span></small></div>${opts.follow?`<button class="fol ${FOLLOW.includes(k)?'on':''}" data-fol="${k}">${FOLLOW.includes(k)?'FOLLOWING':'+ FOLLOW'}</button>`:''}${opts.menu?`<button class="ico" data-menu="${opts.menu}" aria-label="More">${I.dots}</button>`:''}</div>`}
-const oc=(t,c)=>`<span class="oc" style="--c:${c}"><i>${esc(t)}</i></span>`;
+const oc=(t,c,p)=>`<span class="oc" style="--c:${c}"><i${p?` style="background:#0F0F12 url('${esc(p)}') center top/cover no-repeat"`:''}>${p?'':esc(t)}</i></span>`;
 function mediaHtml(m){if(!m||!m.length)return '';const v=m.find(x=>x.type==='video');if(v)return `<div class="media n1"><video src="${esc(v.url)}" controls playsinline preload="metadata"></video></div>`;const n=Math.min(4,m.length);return `<div class="media n${n}">${m.slice(0,4).map(x=>`<img src="${esc(x.url)}" alt="" loading="lazy">`).join('')}</div>`}
 function reactBar(p){const s=STATS[p.id]||{heat:0,ko:0,goat:0,comments:0,mine:[]},has=k=>(s.mine||[]).includes(k);
  return `<div class="acts" data-pid="${p.id}">${['heat','ko','goat'].map(k=>`<button class="rx ${has(k)?'on':''}" data-rx="${k}">${I[k]}<span>${s[k]||0}</span></button>`).join('')}<span class="sp"></span><button class="act2" data-cm="${p.id}">${I.cm}<span>${s.comments||0}</span></button><button class="act2 ${SAVED.includes(p.id)?'sv':''}" data-save="${p.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="${SAVED.includes(p.id)?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button class="act2" data-share="${p.id}">${I.sh}<span>Share</span></button></div><div id="cm-${p.id}"></div>`}
@@ -293,7 +293,7 @@ function newsCard(n){const o=n.org||'news',rum=n.rumor;return `<article class="p
  <div class="src" style="margin-bottom:12px">Source: <a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.source)}</a></div></div></article>`}
 function eventCard(e){const fin=e.done,m=e.main;
  const body=`<div class="poster" data-go="${m.id}"><div class="ev">${esc(e.hl.toUpperCase())}<span>${fin?'FINAL &middot; '+e.n+(e.n==1?' fight':' fights'):e.w+' '+e.d+' &middot; '+esc(m.wc||'')+' &middot; '+(m.rds||3)+' rounds'}</span></div>
- <div class="vs"><div class="fgt">${oc(ini(m.an),wcol(m.wc))}<b class="${fin&&m.wb?'lose':''}">${fin&&m.wa?'&check; ':''}${esc(m.an)}</b><small>${esc(m.ra||'')}</small>${m.oa!=null?`<small class="odd">${m.oa}% &middot; ${m.ma}</small>`:''}</div><div class="vsm">VS</div><div class="fgt">${oc(ini(m.bn),wcol(m.wc))}<b class="${fin&&m.wa?'lose':''}">${fin&&m.wb?'&check; ':''}${esc(m.bn)}</b><small>${esc(m.rb||'')}</small>${m.ob!=null?`<small class="odd">${m.ob}% &middot; ${m.mb}</small>`:''}</div></div>
+ <div class="vs"><div class="fgt">${oc(ini(m.an),m.ca||wcol(m.wc),m.pa)}<b class="${fin&&m.wb?'lose':''}">${fin&&m.wa?'&check; ':''}${esc(m.an)}</b><small>${esc(m.ra||'')}</small>${m.na?`<small class="nk">&ldquo;${esc(m.na)}&rdquo;</small>`:''}${m.oa!=null?`<small class="odd">${m.oa}% &middot; ${m.ma}</small>`:''}</div><div class="vsm">VS</div><div class="fgt">${oc(ini(m.bn),m.cb||wcol(m.wc),m.pb)}<b class="${fin&&m.wa?'lose':''}">${fin&&m.wb?'&check; ':''}${esc(m.bn)}</b><small>${esc(m.rb||'')}</small>${m.nb?`<small class="nk">&ldquo;${esc(m.nb)}&rdquo;</small>`:''}${m.ob!=null?`<small class="odd">${m.ob}% &middot; ${m.mb}</small>`:''}</div></div>
  <div class="cta"><span>LIVE STATS &rsaquo;</span></div></div>`;
  const up=fin&&m.oa!=null&&((m.wa&&m.oa<50)||(m.wb&&m.ob<50)),txt=fin?`Final stats are up for <b>${esc(e.hl)}</b>.${up?` Upset: <b>${esc(m.wa?m.an:m.bn)}</b> won as the underdog (${m.wa?m.ma:m.mb}).`:''} Every fight has points, the live feed and coverage.`:`<b>${esc(m.an)}</b> vs <b>${esc(m.bn)}</b> headlines ${e.w==='Sat'?'Saturday':e.w}. ${e.n} ${e.n==1?'fight':'fights'} on the card, with tale of the tape and fantasy points.`;
  return `<article class="post" style="--c:${O.ufc.c}"><div class="pi">${head('ufc','UFC','Combat',e.done?ago(e.et):'Next up',{ver:1,follow:1})}<div class="txt">${txt}</div>${body}${fin?'':pickHtml(e)}<div style="height:14px"></div></div></article>`}
@@ -317,7 +317,7 @@ async function loadAll(){
  $('meP').innerHTML=profBadge(PROF?{shape:PROF.avatar_shape,color:PROF.avatar_color,photo:PROF.avatar_url,name:PROF.display_name}:{shape:'octagon',color:'#D4AF37',name:'?'},46);
  $('meD').innerHTML=profBadge(PROF?{shape:PROF.avatar_shape,color:PROF.avatar_color,photo:PROF.avatar_url,name:PROF.display_name}:{shape:'octagon',color:'#D4AF37',name:'?'},42);
  const [up,nw,ev]=await Promise.all([
-  sb.from('feed_posts').select('id,user_id,sport,org,body,media,kind,fighter_ids,status,created_at,poll,spoiler').eq('status','live').order('created_at',{ascending:false}).limit(60),
+  sb.from('feed_posts').select('id,user_id,sport,org,body,media,kind,fighter_ids,status,created_at,poll,spoiler').eq('status','live').order('created_at',{ascending:false}).limit(120),
   sb.from('news_items').select('id,source,sport,title,link,description,pub_date').order('pub_date',{ascending:false}).limit(60),
   loadEvents()]);
  const posts=up.data||[];
@@ -339,14 +339,15 @@ async function loadEvents(){
  const from=new Date(Date.now()-14*864e5).toISOString().slice(0,10);
  const {data:bs}=await sb.from('bouts').select('id,event_name,bout_date,bout_order,status,weight_class,scheduled_rounds,is_title_fight,fighter_a,fighter_b,winner_id,fighter_a_moneyline,fighter_b_moneyline').gte('bout_date',from).order('bout_date').order('bout_order').limit(600);
  const ids=[...new Set((bs||[]).flatMap(b=>[b.fighter_a,b.fighter_b]).filter(Boolean))],FMx={};
- for(let i=0;i<ids.length;i+=80){const {data:fs}=await sb.from('fighters').select('id,full_name,pro_wins,pro_losses,pro_draws').in('id',ids.slice(i,i+80));(fs||[]).forEach(f=>FMx[f.id]=f)}
+ for(let i=0;i<ids.length;i+=80){const {data:fs}=await sb.from('fighters').select('id,full_name,nickname,photo_url,is_bmf,is_champion,announced_weight_class,pro_wins,pro_losses,pro_draws').in('id',ids.slice(i,i+80));(fs||[]).forEach(f=>FMx[f.id]=f)}
  const g={};(bs||[]).forEach(b=>{if(b.status==='cancelled'||!FMx[b.fighter_a]||!FMx[b.fighter_b])return;const k=b.bout_date+'|'+b.event_name;(g[k]=g[k]||{iso:b.bout_date,name:b.event_name,list:[]}).list.push(b)});
  const imp=m=>m==null?null:(m>0?100/(m+100):-m/(-m+100)),fm=m=>m==null?'':(m>0?'+'+m:String(m));
  const odds=b=>{const ia=imp(b.fighter_a_moneyline),ib=imp(b.fighter_b_moneyline),ok=ia!=null&&ib!=null,p=ok?Math.round(ia*100/(ia+ib)):null;return{oa:p,ob:ok?100-p:null,ma:fm(b.fighter_a_moneyline),mb:fm(b.fighter_b_moneyline)}};
+ const fcol=(f,wc)=>f.is_bmf?'#1A1A1D':f.is_champion?'#D4AF37':wcol(f.announced_weight_class||wc);
  const rec=f=>f.pro_wins!=null?f.pro_wins+'-'+(f.pro_losses||0)+(f.pro_draws?'-'+f.pro_draws:''):'';
  const all=Object.values(g).map(x=>{const L=x.list.sort((a,b)=>(a.bout_order||99)-(b.bout_order||99)),b=L[0],A=FMx[b.fighter_a],B=FMx[b.fighter_b],[y,mo,d]=x.iso.split('-').map(Number),dt=new Date(y,mo-1,d),done=L.every(z=>z.status==='completed');
   return{id:x.iso+x.name,iso:x.iso,hl:String(x.name).replace(/^Polymarket\s+/i,''),n:L.length,done,live:L.some(z=>z.status==='live'),w:DOW[dt.getDay()],d:MON[mo-1]+' '+d,t:done?dt.getTime()+864e5:Math.min(Date.now(),dt.getTime())-1000,
-   main:{id:b.id,...odds(b),fa:b.fighter_a,fb:b.fighter_b,st:b.status,an:A.full_name,bn:B.full_name,ra:rec(A),rb:rec(B),wc:b.weight_class,rds:b.scheduled_rounds||(b.is_title_fight?5:3),wa:b.winner_id===A.id,wb:b.winner_id===B.id}}});
+   main:{id:b.id,...odds(b),fa:b.fighter_a,fb:b.fighter_b,st:b.status,an:A.full_name,bn:B.full_name,na:A.nickname,nb:B.nickname,pa:A.photo_url,pb:B.photo_url,ca:fcol(A,b.weight_class),cb:fcol(B,b.weight_class),ra:rec(A),rb:rec(B),wc:b.weight_class,rds:b.scheduled_rounds||(b.is_title_fight?5:3),wa:b.winner_id===A.id,wb:b.winner_id===B.id}}});
  const up=all.filter(e=>!e.done).slice(0,3),fin=all.filter(e=>e.done).sort((a,b)=>a.iso<b.iso?1:-1).slice(0,2);
  return [...up,...fin]}
 function rail(ev){const row=e=>`<div class="row2 lk" data-go="${e.main.id}" style="cursor:pointer"><div><b>${esc(e.hl)}</b><small>${esc(e.main.an)} vs ${esc(e.main.bn)}</small></div><div>${e.done?'<span style="color:var(--gold2)">STATS</span>':e.d}</div></div>`;
