@@ -26,7 +26,7 @@
   try{
     var sb=window.CombatAuth&&window.CombatAuth.client;
     if(sb){
-      var r=await sb.from('bouts').select('id,event_name,bout_date,bout_order,is_title_fight,status,fighter_a,fighter_b').gte('bout_date',todayStr()).in('status',['scheduled','confirmed','rumored','live']).order('bout_date',{ascending:true}).limit(200);
+      var r=await sb.from('bouts').select('id,event_name,bout_date,bout_order,is_title_fight,status,weight_class,fighter_a_moneyline,fighter_b_moneyline,fighter_a,fighter_b').gte('bout_date',todayStr()).in('status',['scheduled','confirmed','rumored','live']).order('bout_date',{ascending:true}).limit(200);
       var bouts=r.data||[],ids=[];bouts.forEach(function(b){ids.push(b.fighter_a,b.fighter_b)});ids=Array.from(new Set(ids));var F={};
       for(var i=0;i<ids.length;i+=80){var q=await sb.from('fighters').select('id,full_name,announced_weight_class').in('id',ids.slice(i,i+80));(q.data||[]).forEach(function(f){F[f.id]=f})}
       var map={};
@@ -34,7 +34,7 @@
       Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return a.date<b.date?-1:1}).slice(0,6).forEach(function(ev){
         var sc=function(x){var A=F[x.fighter_a],B=F[x.fighter_b],s=x.is_title_fight?1000:0,en=(ev.name||'').toLowerCase();if(en.indexOf(last(A.full_name).toLowerCase())>-1)s+=250;if(en.indexOf(last(B.full_name).toLowerCase())>-1)s+=250;if(x.bout_order!=null)s+=100-x.bout_order;return s};
         ev.bouts.sort(function(a,b){return sc(b)-sc(a)});
-        var m=ev.bouts[0],A=F[m.fighter_a],B=F[m.fighter_b],wc=A.announced_weight_class||B.announced_weight_class||'';
+        var m=ev.bouts[0],A=F[m.fighter_a],B=F[m.fighter_b],wc=A.announced_weight_class||B.announced_weight_class||'';(window.__FEATBOUTS=window.__FEATBOUTS||[]).push({b:m,ev:ev.name});
         slides.push({k:'UFC',kicker:(ev.name||'UFC').toUpperCase(),title:last(A.full_name)+' vs '+last(B.full_name),sub:fmt(ev.date)+' · '+(m.is_title_fight?'Title fight':wc?wc+' main event':'Main event'),c:'#FF3B4E',c2:'#FF8A5B'});
       });
     }
@@ -100,6 +100,56 @@
       place();setTimeout(place,50);setTimeout(place,400)};
     window.addEventListener('resize',place);
   })();
+
+  /* ---- Homepage: live fights + feed highlights (rendered through <sc-html>) ---- */
+  window.__HTML={homeLive:'',homeFeed:''};
+  (function(){
+    var sb=window.CombatAuth&&window.CombatAuth.client,H=window.__HTML,FEAT=[],TAKE=null,NEWS=[],PK={};
+    var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+    var WCC={Heavyweight:'#E2283C','Light Heavyweight':'#B57BFF',Middleweight:'#3A7BFF',Welterweight:'#F4F4F2',Lightweight:'#B5452B',Featherweight:'#1FB5A3',Bantamweight:'#9ACD32',Flyweight:'#fffdd0',"Women's Strawweight":'#E58CB0',"Women's Flyweight":'#E0239A',"Women's Bantamweight":'#6EC6F0'},BMFC='#1A1A1D';
+    var FC=function(f){return f.is_bmf?BMFC:f.is_champion?'#D4AF37':WCC[f.announced_weight_class]||(String(f.announced_weight_class||'').indexOf('Women')>-1?'#E58CB0':'#D4AF37')};
+    var TX=function(c){return c===BMFC?'#D8D6CF':c};
+    var ini=function(n){return String(n||'?').trim().split(/\s+/).map(function(w){return w[0]}).join('').slice(0,2).toUpperCase()},lastN=function(n){var p=String(n||'').trim().split(/\s+/);return p[p.length-1]||''};
+    var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    var dlabel=function(iso){var p=iso.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);return DOW[d.getDay()]+' '+MON[p[1]-1]+' '+p[2]};
+    var imp=function(m){return m==null?null:(m>0?100/(m+100):-m/(-m+100))};
+    var HF="font-family:'Orbitron','Chakra Petch',sans-serif",CP="font-family:'Chakra Petch',sans-serif";
+    var CSS='<style>.hl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.hl .o{width:clamp(54px,17vw,84px);aspect-ratio:1;flex:none;position:relative;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:radial-gradient(circle at 35% 28%,#fff 0%,var(--c) 55%,#000 130%)}.hl .o i{position:absolute;inset:3.6%;clip-path:inherit;background:#0F0F12 center top/cover no-repeat;display:grid;place-items:center;font:700 18px Oswald;font-style:normal;color:var(--t)}.hl .ow{filter:drop-shadow(0 0 9px var(--t))}.hl .cd{cursor:pointer;padding:12px 10px 14px;background:#0F1A33;border:1px solid rgba(120,170,255,.16);border-radius:14px;display:flex;flex-direction:column;gap:8px;align-items:center;min-width:0;text-align:center}.hl .cd:hover{border-color:rgba(212,175,55,.5)}.hl .rw{display:flex;align-items:center;justify-content:center;gap:4px}.hl .vs{font:800 12px Orbitron,sans-serif;color:#D4AF37}.hl .nm{display:flex;justify-content:space-between;gap:6px;width:100%;font:700 13px/1.15 "Chakra Petch",sans-serif}.hl .nm span{flex:1;min-width:0;font-size:12px;letter-spacing:-.01em;text-align:center}.hl small{display:block;font:500 11px "Chakra Petch",sans-serif;color:#9FB2D6}.hl .ch{font:700 10px Orbitron,sans-serif;letter-spacing:.08em;padding:4px 8px;border-radius:99px;background:rgba(212,175,55,.14);color:#F2D675}.hl .ch.lv{background:#E2283C;color:#fff}.hp .bt{cursor:pointer;min-height:44px;border-radius:99px;border:2px solid;background:transparent;color:#EAF0FF;font:700 13px Orbitron,sans-serif;letter-spacing:.06em;flex:1}@media(min-width:900px){.hl .nm{width:224px;max-width:100%}.hl .o{width:96px}.hl .o i{font-size:26px}.hl .nm span{font-size:15px}}@media(max-width:380px){.hl{gap:8px}.hl .nm{font-size:12px}}</style>';
+    var oct=function(f){var c=FC(f),t=TX(c);return '<div class="o ow" style="--c:'+c+';--t:'+t+'"><i style="'+(f.photo_url?"background-image:url('"+esc(f.photo_url)+"')":'')+'">'+(f.photo_url?'':esc(ini(f.full_name)))+'</i></div>'};
+    var rec=function(f){return f.pro_wins!=null?f.pro_wins+'-'+(f.pro_losses||0)+(f.pro_draws?'-'+f.pro_draws:''):''};
+    var SEC=function(t,s){return '<div style="'+HF+';font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px">'+t+'</div><div style="font-size:13px;color:#9FB2D6;margin-bottom:12px;line-height:1.4">'+s+'</div>'};
+    function live(){
+      if(!FEAT.length){H.homeLive='';return}
+      H.homeLive=CSS+SEC('Watch live','Watch your favorite promotions live and keep track of every fight, round by round.')+'<div class="hl">'+FEAT.map(function(x){var b=x.b,A=x.A,B=x.B,isLive=b.status==='live';
+        return '<div class="cd" onclick="location.href=\'fight.html?bout='+b.id+'\'" role="link" tabindex="0"><div style="'+HF+';font-weight:700;font-size:10px;letter-spacing:.1em;color:#FF8A96;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(String(x.ev||'UFC').split(':')[0].toUpperCase())+'</div><div class="rw">'+oct(A)+'<span class="vs">VS</span>'+oct(B)+'</div><div class="nm"><span>'+esc(lastN(A.full_name).toUpperCase())+'<small>'+esc(rec(A))+'</small></span><span>'+esc(lastN(B.full_name).toUpperCase())+'<small>'+esc(rec(B))+'</small></span></div><div class="ch '+(isLive?'lv':'')+'">'+(isLive?'LIVE NOW':esc(dlabel(b.bout_date)))+'</div><small>'+esc(b.is_title_fight?'Title fight':b.weight_class||'')+'</small></div>'}).join('')+'</div><button class="lift" onclick="window.__goLive()" style="width:100%;min-height:48px;border:1px dashed rgba(120,170,255,.35);background:transparent;color:#C9D8F5;border-radius:12px;'+CP+';font-weight:600;font-size:14px;letter-spacing:.05em;margin-bottom:26px;cursor:pointer">Open upcoming and live</button>'}
+    function feed(){
+      var h=CSS+SEC('From the feed','Hot takes, fight picks and news from every promotion.'),card='background:#0F1A33;border:1px solid rgba(120,170,255,.16);border-radius:14px;padding:14px;margin-bottom:10px;';
+      if(TAKE){var v=[Number(TAKE.votes_a),Number(TAKE.votes_b)],tot=v[0]+v[1],done=TAKE.mine!=null,o=[TAKE.opt_a,TAKE.opt_b];
+        h+='<div style="'+card+'border-color:rgba(212,175,55,.45)"><div style="'+HF+';font-weight:700;font-size:10px;letter-spacing:.14em;color:#D4AF37;margin-bottom:6px">HOT TAKE</div><div style="'+CP+';font-weight:700;font-size:17px;line-height:1.25;margin-bottom:10px">'+esc(TAKE.question)+'</div>'+o.map(function(x,i){var pc=tot?Math.round(v[i]*100/tot):0;return done?'<div style="position:relative;overflow:hidden;min-height:42px;border-radius:12px;border:1px solid '+(TAKE.mine===i?'#D4AF37':'rgba(255,255,255,.12)')+';margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:600"><i style="position:absolute;left:0;top:0;bottom:0;width:'+pc+'%;background:rgba(212,175,55,.22)"></i><span style="position:relative">'+esc(x)+'</span><b style="position:relative">'+pc+'%</b></div>':'<button class="lift" onclick="window.__hv('+i+')" style="width:100%;min-height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#EAF0FF;text-align:left;padding:0 14px;font:600 15px Inter,sans-serif;margin-bottom:8px;cursor:pointer">'+esc(x)+'</button>'}).join('')+'<div style="font-size:12px;color:#9FB2D6">'+tot+' vote'+(tot==1?'':'s')+(done?'':' &middot; vote to see the results')+'</div></div>'}
+      var x=FEAT[0];if(x&&x.b.status!=='live'){var b=x.b,c=PK[b.id]||{},na=(c[b.fighter_a]||{}).picks||0,nb=(c[b.fighter_b]||{}).picks||0,t2=na+nb,pa=t2?Math.round(na*100/t2):50,ia=imp(b.fighter_a_moneyline),ib=imp(b.fighter_b_moneyline),od=ia!=null&&ib!=null?Math.round(ia*100/(ia+ib)):null;
+        h+='<div class="hp" style="'+card+'"><div style="'+HF+';font-weight:700;font-size:10px;letter-spacing:.14em;color:#D4AF37;margin-bottom:8px">WHO WINS? '+esc(lastN(x.A.full_name).toUpperCase())+' VS '+esc(lastN(x.B.full_name).toUpperCase())+'</div><div style="display:flex;height:30px;border-radius:99px;overflow:hidden;font:700 13px Oswald,sans-serif"><span style="flex:'+(na||1)+';background:#3A7BFF;display:grid;align-items:center;padding:0 12px">'+(t2?pa+'%':'')+'</span><span style="flex:'+(nb||1)+';background:#E2283C;display:grid;align-items:center;justify-items:end;padding:0 12px">'+(t2?(100-pa)+'%':'')+'</span></div><div style="display:flex;gap:8px;margin:10px 0 6px"><button class="bt" onclick="window.__hp(\''+b.id+'\',\''+b.fighter_a+'\')" style="border-color:#3A7BFF;'+(c.__mine===b.fighter_a?'background:#3A7BFF;':'')+'">'+esc(lastN(x.A.full_name).toUpperCase())+'</button><button class="bt" onclick="window.__hp(\''+b.id+'\',\''+b.fighter_b+'\')" style="border-color:#E2283C;'+(c.__mine===b.fighter_b?'background:#E2283C;':'')+'">'+esc(lastN(x.B.full_name).toUpperCase())+'</button></div><div style="font-size:12px;color:#9FB2D6">'+(od!=null?'Odds: '+esc(lastN(x.A.full_name))+' '+od+'%, '+esc(lastN(x.B.full_name))+' '+(100-od)+'%. ':'')+t2+' pick'+(t2==1?'':'s')+' so far.</div></div>'}
+      if(NEWS.length)h+='<div style="'+card+'"><div style="'+HF+';font-weight:700;font-size:10px;letter-spacing:.14em;color:#D4AF37;margin-bottom:4px">NEWS</div>'+NEWS.map(function(n,i){return '<a href="'+esc(n.link)+'" target="_blank" rel="noopener" style="display:block;color:inherit;text-decoration:none;padding:10px 0;'+(i?'border-top:1px solid rgba(255,255,255,.08);':'')+'"><div style="'+CP+';font-weight:600;font-size:15px;line-height:1.3">'+esc(n.title)+'</div><div style="font-size:12px;color:#9FB2D6;margin-top:3px">'+esc(n.source)+'</div></a>'}).join('')+'</div>';
+      h+='<button class="lift" onclick="window.__goFeed()" style="width:100%;min-height:48px;border:1px dashed rgba(120,170,255,.35);background:transparent;color:#C9D8F5;border-radius:12px;'+CP+';font-weight:600;font-size:14px;margin-bottom:26px;cursor:pointer">Open the feed</button>';
+      H.homeFeed=h}
+    function paint(){live();feed();window.__inst&&window.__inst.__render()}
+    window.__goLive=function(){window.__fx&&window.__fx('fights');window.__inst.setState({page:'fights'})};
+    window.__goFeed=function(){window.__fx&&window.__fx('news');window.__inst.setState({page:'news'})};
+    var needUser=async function(){var u=window.CombatAuth&&await window.CombatAuth.getUser();if(!u)location.href='login.html?redirect=index.html';return u};
+    window.__hv=async function(i){var u=await needUser();if(!u||!TAKE)return;var r=await sb.from('feed_take_votes').insert({take_id:TAKE.id,choice:i});if(r.error)return;TAKE.mine=i;TAKE[i?'votes_b':'votes_a']=Number(TAKE[i?'votes_b':'votes_a'])+1;paint()};
+    window.__hp=async function(bid,fid){var u=await needUser();if(!u)return;var c=PK[bid]=PK[bid]||{},old=c.__mine;if(old&&c[old])c[old].picks=Math.max(0,(c[old].picks||1)-1);(c[fid]=c[fid]||{picks:0}).picks++;c.__mine=fid;paint();var r=await sb.from('fight_picks').upsert({bout_id:bid,user_id:u.id,fighter_id:fid,method:null},{onConflict:'bout_id,user_id'});if(r.error){c.__mine=old;await load()}};
+    async function load(){
+      try{
+        var ev=(window.__FEATBOUTS||[]).slice(0,2);
+        if(ev.length){var ids=[];ev.forEach(function(e){ids.push(e.b.fighter_a,e.b.fighter_b)});var F={},q=await sb.from('fighters').select('id,full_name,photo_url,announced_weight_class,is_bmf,is_champion,pro_wins,pro_losses,pro_draws').in('id',ids);(q.data||[]).forEach(function(f){F[f.id]=f});
+          FEAT=ev.map(function(e){return {b:e.b,ev:e.ev,A:F[e.b.fighter_a],B:F[e.b.fighter_b]}}).filter(function(x){return x.A&&x.B});
+          var pr=await sb.rpc('feed_pick_counts',{ids:FEAT.map(function(x){return x.b.id})});PK={};(pr.data||[]).forEach(function(x){var o=PK[x.bout_id]=PK[x.bout_id]||{};o[x.fighter_id]={picks:Number(x.picks)};if(x.mine_fighter){o.__mine=x.mine_fighter;o.__m=x.mine_method}})}
+        var tk=await sb.rpc('feed_take_today');TAKE=(tk.data||[])[0]||null;
+        var nw=await sb.from('news_items').select('source,title,link,pub_date').order('pub_date',{ascending:false}).limit(3);NEWS=nw.data||[];
+      }catch(e){}
+      live();feed();if(window.__inst)window.__inst.__render()}
+    window.__homeLoad=load;
+  })();
+  try{await window.__homeLoad()}catch(e){}
   var desk=window.matchMedia('(min-width:900px)').matches;
   var CREATE="(location.href=(typeof org!=='undefined'&&org==='bkfc')?'bkfc-setup.html?league=1':'league.html?create=1')",LOBBY="(location.href='league.html?lobby=1')";
   function patch(s){
@@ -115,8 +165,9 @@
     s=s.replace(/go: \(\) => \{\}/g,"go: () => { if (k === 'ufc') (location.href='league.html?create=1'); if (k === 'bkfc') location.href='bkfc-setup.html'; }");
     return s;
   }
-  var inst=await DCRuntime.mount({url:desk?'mock/Desktop.dc.html':'mock/Main.dc.html',root:document.getElementById('app'),patch:patch,patchText:function(t){var MOCK='<sc-if value="{{ showMock }}" hint-placeholder-val="{{ true }}"><div style="margin-top:12px;padding:16px;background:#0F1A33;border:1px solid rgba(212,175,55,.45);border-radius:14px;display:flex;flex-direction:column;gap:10px"><div style="font-family:\'Orbitron\',\'Chakra Petch\',sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Try a mock draft</div><div style="font-size:13px;color:#9FB2D6;line-height:1.4">Practice before your league drafts. No league needed.</div><button class="lift" onClick="{{ mockGo }}" style="align-self:flex-start;min-height:44px;padding:0 22px;border:0;background:{{ mockColor }};color:#0A1124;font-family:\'Orbitron\',sans-serif;font-weight:800;font-size:11px;letter-spacing:.1em;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);cursor:pointer">{{ mockLabel }}</button></div></sc-if>';
+  var inst=await DCRuntime.mount({url:desk?'mock/Desktop.dc.html':'mock/Main.dc.html',root:document.getElementById('app'),patch:patch,patchText:function(t){t=t.replace(/<!-- watch live -->[\s\S]*?(?=<!-- promotions -->)/,'<sc-html key="homeLive"></sc-html><sc-html key="homeFeed"></sc-html>\n      ');var MOCK='<sc-if value="{{ showMock }}" hint-placeholder-val="{{ true }}"><div style="margin-top:12px;padding:16px;background:#0F1A33;border:1px solid rgba(212,175,55,.45);border-radius:14px;display:flex;flex-direction:column;gap:10px"><div style="font-family:\'Orbitron\',\'Chakra Petch\',sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Try a mock draft</div><div style="font-size:13px;color:#9FB2D6;line-height:1.4">Practice before your league drafts. No league needed.</div><button class="lift" onClick="{{ mockGo }}" style="align-self:flex-start;min-height:44px;padding:0 22px;border:0;background:{{ mockColor }};color:#0A1124;font-family:\'Orbitron\',sans-serif;font-weight:800;font-size:11px;letter-spacing:.1em;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);cursor:pointer">{{ mockLabel }}</button></div></sc-if>';
 t=t.replace(/(Get notified<\/button>\s*<\/div>\s*<\/sc-if>)/,'$1'+MOCK);return t.replace(/<div style="font-size:13px;color:#E8F0FF;padding:10px 12px;background:rgba\(44,230,255,\.08\)[^>]*>[^<]*<\/div>/g,'')}});
+  window.__inst=inst;
   /* the design files are fixed-size boards; here they fill the screen */
 })();
 </script>
