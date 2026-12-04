@@ -668,13 +668,13 @@ class Component extends DCLogic {
               kicker:'UFC FIGHT NIGHT · DOHA', title:'Prochazka vs Stirling', sub:'Light heavyweight main event · Block 1 card', status:'Block 1 scoring live Saturday', cta:'CREATE A LEAGUE', leagues:true,
               modes:[['Card Redraft','Draft each card, score live by fight. Block by block.','Live'],['Face-Off','Two players, one card. Pick fighters head to head.','Coming soon']] },
       bkfc: { label:'BKFC', name:'BKFC', c:'#FF8A1F', c2:'#FFC23D', soft:'rgba(255,138,31,.22)', line:'rgba(255,138,31,.35)',
-              kicker:'BKFC · NEXT EVENT', title:'Fight Night Hershey', sub:'Dec 4 · Pague vs Richman · 13 bouts so far', status:'Card Redraft is open', cta:'CREATE A LEAGUE', leagues:true,
-              eTitle:'No BKFC leagues yet', eBody:'Punch-based scoring is planned for BKFC. Be first to know when leagues open.',
-              modes:[['Card Redraft','Blocks of 3 cards. Punches, knockdowns, round wins and finishes score.','Live'],['Face-Off','Two players, one card. Pick fighters head to head.','Coming soon']] },
+              kicker:'BKFC · NEXT EVENT', title:'Fight Night Hershey', sub:'Dec 4 · Pague vs Richman · 13 bouts so far', status:'Coming soon', cta:'COMING SOON', leagues:false,
+              eTitle:'BKFC fantasy is coming soon', eBody:'Card Redraft for BKFC is being built. Leagues and mock drafts open here when it is ready.',
+              modes:[['Card Redraft','Blocks of 3 cards. Punches, knockdowns, round wins and finishes score.','Coming soon'],['Face-Off','Two players, one card. Pick fighters head to head.','Coming soon']] },
       raf:  { label:'RAF',  name:'RAF',  c:'#A87BFF', c2:'#5CC8FF', soft:'rgba(168,123,255,.22)', line:'rgba(168,123,255,.35)',
-              kicker:'RAF · NEXT EVENT', title:'RAF 15', sub:'Nov 28 · Cejudo vs Song · Chicago · 13 bouts', status:'Results-based fantasy planned', cta:'GET NOTIFIED', leagues:false,
-              eTitle:'No RAF leagues yet', eBody:'Wrestling scores on takedowns, match points, win and method. Be first to know when leagues open.',
-              modes:[['Face-Off','Two players alternate picks from one event. Takedowns, points, wins and a method call score.','Planned']] }
+              kicker:'RAF · NEXT EVENT', title:'RAF 15', sub:'Nov 28 · Cejudo vs Song · Chicago · 13 bouts', status:'Coming soon', cta:'COMING SOON', leagues:false,
+              eTitle:'RAF fantasy is coming soon', eBody:'Wrestling scoring on takedowns, match points, win and method is being built. Leagues and mock drafts open here when it is ready.',
+              modes:[['Face-Off','Two players alternate picks from one event. Takedowns, points, wins and a method call score.','Coming soon']] }
     };
     const ORG = { UFC:'#FF3B4E', BKFC:'#FF8A1F', RAF:'#A87BFF', PFL:'#5CC8FF', ONE:'#E8F0FF', KSW:'#7CE38B', RIZIN:'#FF6FB5', OKTAGON:'#B0E04B', 'Cage Warriors':'#FFA07A', LFA:'#8FA3C7' };
     const cur = O[org];
@@ -804,7 +804,7 @@ class Component extends DCLogic {
       ['bkfc', 'BKFC', 'Bare Knuckle mock draft', 'Draft from a BKFC fight night.'],
       ['raf', 'RAF', 'Face-Off mock draft', 'Draft wrestlers head to head.']
     ];
-    const mockTiles = MD.map(([k, lab, t, d]) => { const sh = orgShape(k, true); const F = HP ? 1.15 : 1.5, S0 = 112; return { ...sh, label: lab, title: t, body: d, color: O[k].c, box: 'width:' + Math.round(S0 * F) + 'px;height:' + Math.round(S0 * F) + 'px;flex-shrink:0;position:relative', scale: 'transform:scale(' + F + ');transform-origin:0 0;width:' + S0 + 'px;height:' + S0 + 'px', go: () => {} }; });
+    const mockTiles = MD.map(([k, lab, t, d]) => { const sh = orgShape(k, true); const F = HP ? 1.15 : 1.5, S0 = 112; const soon = k !== 'ufc'; return { ...sh, label: lab, title: soon ? t + ' \u00B7 COMING SOON' : t, body: soon ? 'Not open yet. UFC Card Redraft mock drafts are live now.' : d, color: soon ? '#6F82A8' : O[k].c, box: 'width:' + Math.round(S0 * F) + 'px;height:' + Math.round(S0 * F) + 'px;flex-shrink:0;position:relative', scale: 'transform:scale(' + F + ');transform-origin:0 0;width:' + S0 + 'px;height:' + S0 + 'px', go: () => {} }; });
     const follow = this.state.follow || { UFC: true };
     const promos = ['UFC','BKFC','RAF','PFL','ONE','KSW','RIZIN','OKTAGON','Cage Warriors','LFA'].map(k => { const on = !!follow[k]; return { name: k, color: ORG[k], on, label: on ? 'FOLLOWING' : 'FOLLOW',
       card: 'display:flex;align-items:center;gap:10px;padding:' + (HP ? '10px 12px' : '14px 16px') + ';background:#0F1A33;border:1px solid ' + (on ? ORG[k] : 'rgba(120,170,255,.14)') + ';border-left:3px solid ' + ORG[k] + ';border-radius:12px',
