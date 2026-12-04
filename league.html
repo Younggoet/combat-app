@@ -1199,7 +1199,7 @@ setInterval(async()=>{
 setInterval(()=>{const c=$('#clk');if(!c||!Z.room||!Z.room.current_pick_deadline)return;const t=Math.max(0,Math.ceil((new Date(Z.room.current_pick_deadline)-Date.now())/1000));c.textContent=t}, 250);
 document.addEventListener('input',e=>{if(e.target.id==='rs'){Z.rq=e.target.value;const l=$('#plist');if(l)l.innerHTML=poolRows()}});
 
-async function runIntent(i){if(i==='create'&&Z.sportQ==='bkfc'){location.href='bkfc-setup.html?league=1';return}if(i==='create'&&Z.mock){Z.c={name:'Mock Draft',start:'new',sz:2,dt:'snake',sport:'ufc',win:'2027-01-16'};Z.step='size';go('create')}else if(i==='create'){Z.c={name:'',start:'new',sz:2,dt:'snake',sport:Z.sportQ==='bkfc'?'bkfc':'ufc'};Z.step='name';go('create')}else if(i==='lobby'){Z.f='all';await loadPublic();await loadMine();go('lobby')}else go('home')}
+async function runIntent(i){if(i==='create'&&Z.sportQ==='bkfc'){location.href='bkfc-setup.html?league=1';return}if(i==='create'&&Z.mock){Z.c={name:'Mock Draft',start:'new',sz:2,dt:'snake',sport:'ufc',win:'2027-01-16',mock:1};Z.step='size';go('create')}else if(i==='create'){Z.c={name:'',start:'new',sz:2,dt:'snake',sport:Z.sportQ==='bkfc'?'bkfc':'ufc'};Z.step='name';go('create')}else if(i==='lobby'){Z.f='all';await loadPublic();await loadMine();go('lobby')}else go('home')}
 /* ---------- start ---------- */
 (async()=>{
   try{
