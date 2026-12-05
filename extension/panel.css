@@ -21,7 +21,7 @@ h2{margin:0 0 10px;font:600 13px Oswald,Impact,sans-serif;letter-spacing:.14em;c
 .bars>div:first-child{justify-content:flex-end}.bars i{display:block;height:100%;border-radius:5px}
 .bars>div:first-child i{background:var(--L)}.bars>div:last-child i{background:var(--R)}
 .hm{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hm h3{margin:0 0 4px;font:600 12px Oswald,Impact,sans-serif;letter-spacing:.08em;text-align:center}
-svg{width:100%;max-width:130px;display:block;margin:0 auto}
+svg{width:100%;max-width:84px;display:block;margin:0 auto}
 .z{display:flex;justify-content:space-between;font:600 11px Inter;color:var(--mute);margin-top:2px}
 .note{color:var(--mute);font-size:12px;padding:10px 0}
 table{width:100%;border-collapse:collapse}td,th{padding:4px 0;font-size:12px}th{color:var(--mute);font:600 11px Oswald,Impact,sans-serif;letter-spacing:.1em}
