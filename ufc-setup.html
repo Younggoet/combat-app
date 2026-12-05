@@ -157,6 +157,6 @@ input[type=text]:focus{border-color:#D4AF37}
   };
   addEventListener('pageshow',function(e){if(e.persisted)location.reload()});
   r();
-  try{var sb=window.CombatAuth&&window.CombatAuth.client;if(sb)sb.rpc('cr_windows').then(function(x){WINS=(x&&x.data)||[];if(!S.win&&WINS.length)S.win=WINS[0].start_date;grab();r()},function(){WINS=[];r()})}catch(e){WINS=[];r()}
+  try{var sb=window.CombatAuth&&window.CombatAuth.client;if(sb)sb.rpc('cr_windows').then(function(x){WINS=((x&&x.data)||[]).filter(function(w){return w.start_date==='2027-01-16'});if(!S.win&&WINS.length)S.win=WINS[0].start_date;grab();r()},function(){WINS=[];r()})}catch(e){WINS=[];r()}
 })();
 </script></body></html>
