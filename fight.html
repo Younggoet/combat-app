@@ -453,9 +453,12 @@ async function refresh(full){
   finally{busy=false}
 }
 function paint(){if(!DATA)return;const c0=$('#cin'),keep=c0?c0.value:null,had=c0&&document.activeElement===c0,y=scrollY;render(DATA);const c1=$('#cin');if(c1&&keep){c1.value=keep;const n=$('#cct');if(n)n.textContent=keep.length+'/1000';if(had)c1.focus()}scrollTo(0,y)}
+function clockFor(j){const B=(j&&j.bouts)||{};if(!DATA)return null;let c=B[String(DATA.b.cito_bout_id)];if(c)return c;
+  const ln=n=>String(n||'').trim().toLowerCase().split(/\s+/).slice(-1)[0],a=ln((DATA.fm[DATA.b.fighter_a]||{}).full_name),b=ln((DATA.fm[DATA.b.fighter_b]||{}).full_name);if(!a||!b)return null;
+  return Object.values(B).find(x=>x&&x.names&&x.names.some(n=>ln(n)===a)&&x.names.some(n=>ln(n)===b))||null}
 let tm=null,ch=null,CLK=null;
 // Round clock from Cito's live endpoint (via live-clock), every ~2.5s while the fight is live. Shown exactly as Cito sends it.
-setInterval(async()=>{try{if(!DATA||DATA.b.status!=='live'||!DATA.b.cito_bout_id||document.hidden)return;const r=await fetch(FN+'live-clock',{cache:'no-store'});const j=await r.json();const c=j&&j.bouts&&j.bouts[String(DATA.b.cito_bout_id)];if(!c)return;CLK=c;const t=document.getElementById('lclk'),n=document.getElementById('lrnd');if(t)t.textContent=c.time||'';if(n&&c.round)n.textContent='R'+c.round}catch(e){}},2500);
+setInterval(async()=>{try{if(!DATA||DATA.b.status!=='live'||!DATA.b.cito_bout_id||document.hidden)return;const r=await fetch(FN+'live-clock',{cache:'no-store'});const j=await r.json();const c=clockFor(j);if(!c)return;CLK=c;const t=document.getElementById('lclk'),n=document.getElementById('lrnd');if(t)t.textContent=c.time||'';if(n&&c.round)n.textContent='R'+c.round}catch(e){}},2500);
 function social(){let d;ch2=sb.channel('fightsoc-'+BID).on('postgres_changes',{event:'*',schema:'public',table:'fight_comments',filter:'bout_id=eq.'+BID},()=>{clearTimeout(d);d=setTimeout(()=>loadSocial().then(paint).catch(()=>{}),700)}).on('postgres_changes',{event:'*',schema:'public',table:'fight_reactions',filter:'bout_id=eq.'+BID},()=>{clearTimeout(d);d=setTimeout(()=>loadSocial().then(paint).catch(()=>{}),700)}).subscribe()}
 let ch2=null;
 function schedule(){if(!ch2)social();clearTimeout(tm);if(DATA&&DATA.b.status==='completed')return;tm=setTimeout(()=>{if(document.hidden)return schedule();refresh(false)},15000);
