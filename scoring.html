@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Combat — Scoring</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0A1124">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+  :root{
+    --bg:#0A1124; --panel:#141417; --panel-2:#1A1A1E; --border:#242428;
+    --text:#F5F2EA; --text-dim:#9A9AA2; --text-faint:#5A5A62; --gold:#D4AF37; --red:#E2283C;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;
+    line-height:1.6;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:48px 24px 96px;}
+  .brand{font-size:15px;font-weight:600;letter-spacing:0.02em;margin-bottom:8px;}
+  .brand span{color:var(--gold);}
+  h1{font-size:28px;margin:4px 0 6px;}
+  .updated{font-size:12.5px;color:var(--text-faint);margin-bottom:36px;}
+  h2{font-size:17px;color:var(--gold);margin:36px 0 10px;}
+  p, li{font-size:14.5px;color:var(--text-dim);}
+  ul{padding-left:20px;margin:10px 0;}
+  li{margin-bottom:6px;}
+  a{color:var(--gold);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  .back{display:inline-block;margin-bottom:28px;font-size:13px;color:var(--text-dim);text-decoration:none;}
+  .note{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:13px;color:var(--text-dim);margin-top:40px;}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;}
+  th{text-align:left;color:var(--text);font-size:12px;letter-spacing:0.04em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--border);}
+  td{padding:10px;border-bottom:1px solid var(--border);color:var(--text-dim);vertical-align:top;}
+  td.n{color:var(--text);white-space:nowrap;}
+  .tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--text-dim);white-space:nowrap;}
+  .tag.on{color:#0A1124;background:var(--gold);border-color:var(--gold);}
+  .links{margin-top:28px;font-size:13px;color:var(--text-faint);}
+  .links a{margin-right:14px;}
+  .scroll{overflow-x:auto;}
+  @media(max-width:480px){td,th{padding-left:6px;padding-right:6px;}.tag{font-size:10px;padding:2px 6px;letter-spacing:.03em;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="index.html" class="back">&larr; Back to Combat</a>
+  <div class="brand">COMBAT <span>SCORING</span></div>
+  <h1>Scoring</h1>
+  <div class="updated">Last updated December 6, 2026</div>
+
+  <p>Combat scores fantasy points from real fight stats, not from who wins. A fighter who loses can still score big. Each sport has its own scoring.</p>
+
+  <h2 id="ufc">UFC <span class="tag on">Open</span></h2>
+  <div class="scroll"><table>
+    <tr><th>Stat</th><th>Points</th></tr>
+    <tr><td>Significant strike landed</td><td>0.1 each</td></tr>
+    <tr><td>Takedown landed</td><td>2 each</td></tr>
+    <tr><td>Knockdown</td><td>8 each</td></tr>
+    <tr><td>Control time</td><td>1 per minute</td></tr>
+    <tr><td>Submission attempt</td><td>1 each</td></tr>
+    <tr><td>Reversal</td><td>6 each</td></tr>
+    <tr><td>Takedown defense</td><td>0.5 per takedown defended</td></tr>
+  </table></div>
+
+  <h2 id="bkfc">BKFC <span class="tag">Coming soon</span></h2>
+  <div class="scroll"><table>
+    <tr><th>Stat</th><th>Points</th></tr>
+    <tr><td>Punch landed</td><td>0.2 each</td></tr>
+    <tr><td>Knockdown</td><td>8 each</td></tr>
+    <tr><td>Round won</td><td>3 each (not tracked yet, so it counts as 0 for now)</td></tr>
+    <tr><td>Win</td><td>5</td></tr>
+    <tr><td>KO, TKO or stoppage</td><td>+15 on top of the win</td></tr>
+    <tr><td>Decision win</td><td>+3 on top of the win</td></tr>
+    <tr><td>Accuracy bonus</td><td>+3 for 60% or better on at least 30 punches thrown</td></tr>
+  </table></div>
+
+  <h2 id="raf">RAF <span class="tag">Coming soon</span></h2>
+  <div class="scroll"><table>
+    <tr><th>Stat</th><th>Points</th></tr>
+    <tr><td>Takedown</td><td>6 each</td></tr>
+    <tr><td>Win</td><td>5</td></tr>
+    <tr><td>Technical fall</td><td>+10 on top of the win</td></tr>
+    <tr><td>Pin</td><td>+15 on top of the win</td></tr>
+  </table></div>
+  <p>RAF scoring is still being finished, so more point values may be added.</p>
+
+  <p>Values can change as Combat grows. When they do, this page is updated. Scores can also be corrected after a fight if the official data changes.</p>
+
+  <div class="links"><a href="about.html">What is Combat</a><a href="scoring.html">Scoring</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>
+</div>
+<script src="auto-refresh.js"></script>
+</body>
+</html>

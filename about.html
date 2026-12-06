@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Combat — What is Combat</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0A1124">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+  :root{
+    --bg:#0A1124; --panel:#141417; --panel-2:#1A1A1E; --border:#242428;
+    --text:#F5F2EA; --text-dim:#9A9AA2; --text-faint:#5A5A62; --gold:#D4AF37; --red:#E2283C;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;
+    line-height:1.6;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:48px 24px 96px;}
+  .brand{font-size:15px;font-weight:600;letter-spacing:0.02em;margin-bottom:8px;}
+  .brand span{color:var(--gold);}
+  h1{font-size:28px;margin:4px 0 6px;}
+  .updated{font-size:12.5px;color:var(--text-faint);margin-bottom:36px;}
+  h2{font-size:17px;color:var(--gold);margin:36px 0 10px;}
+  p, li{font-size:14.5px;color:var(--text-dim);}
+  ul{padding-left:20px;margin:10px 0;}
+  li{margin-bottom:6px;}
+  a{color:var(--gold);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  .back{display:inline-block;margin-bottom:28px;font-size:13px;color:var(--text-dim);text-decoration:none;}
+  .note{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:13px;color:var(--text-dim);margin-top:40px;}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;}
+  th{text-align:left;color:var(--text);font-size:12px;letter-spacing:0.04em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--border);}
+  td{padding:10px;border-bottom:1px solid var(--border);color:var(--text-dim);vertical-align:top;}
+  td.n{color:var(--text);white-space:nowrap;}
+  .tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--text-dim);white-space:nowrap;}
+  .tag.on{color:#0A1124;background:var(--gold);border-color:var(--gold);}
+  .links{margin-top:28px;font-size:13px;color:var(--text-faint);}
+  .links a{margin-right:14px;}
+  .scroll{overflow-x:auto;}
+  @media(max-width:480px){td,th{padding-left:6px;padding-right:6px;}.tag{font-size:10px;padding:2px 6px;letter-spacing:.03em;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="index.html" class="back">&larr; Back to Combat</a>
+  <div class="brand">COMBAT <span>ABOUT</span></div>
+  <h1>What is Combat</h1>
+  <div class="updated">Last updated December 6, 2026</div>
+
+  <p>Combat is a fantasy app for fighting. You draft real fighters, and their real fight stats turn into points as the fights happen. It's free to play, with no cash prizes, and it's built by one developer in Lafayette, Louisiana.</p>
+
+  <h2>What you can do</h2>
+  <ul>
+    <li><b>Draft fighters</b> in a live draft room (snake, third-round reversal or linear), or practice in a mock draft.</li>
+    <li><b>Play a format:</b> Card Redraft (a 10-block season with two half-season champions), Dynasty (a roster you keep), or Face-Off (two players, one card).</li>
+    <li><b>Watch fights live.</b> The fight page shows the round clock and live strikes, takedowns and control time, so your points move as you watch.</li>
+    <li><b>Scout fighters</b> with full fight logs, profiles and news linked to the fighters.</li>
+  </ul>
+  <p>See exactly how points work on the <a href="scoring.html">Scoring</a> page.</p>
+
+  <h2 id="orgs">Organizations</h2>
+  <p>Combat starts with the UFC and adds more organizations over time. Only the UFC is open to play now. The rest are on the list and will open as their data and scoring are ready.</p>
+  <div class="scroll"><table>
+    <tr><th>Organization</th><th>Sport</th><th>Status</th></tr>
+<tr id="ufc"><td class="n">UFC</td><td>MMA</td><td><span class="tag on">Open</span></td></tr>
+<tr id="bkfc"><td class="n">BKFC</td><td>Bare-knuckle boxing</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="raf"><td class="n">RAF</td><td>Freestyle wrestling</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="pfl"><td class="n">PFL</td><td>MMA</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="one-championship"><td class="n">ONE Championship</td><td>MMA and kickboxing</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="ksw"><td class="n">KSW</td><td>MMA</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="rizin"><td class="n">RIZIN</td><td>MMA</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="oktagon"><td class="n">OKTAGON</td><td>MMA</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="cage-warriors"><td class="n">Cage Warriors</td><td>MMA</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="lfa"><td class="n">LFA</td><td>MMA</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="bellator"><td class="n">Bellator</td><td>MMA</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="invicta-fc"><td class="n">Invicta FC</td><td>Women's MMA</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="glory"><td class="n">GLORY</td><td>Kickboxing</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="karate-combat"><td class="n">Karate Combat</td><td>Karate</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="eagle-fc"><td class="n">Eagle FC</td><td>MMA</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="ares"><td class="n">ARES</td><td>MMA</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="brave-cf"><td class="n">Brave CF</td><td>MMA</td><td><span class="tag">Coming soon</span></td></tr>
+<tr id="fury-fc"><td class="n">Fury FC</td><td>MMA</td><td><span class="tag">Coming soon</span></td></tr>
+  </table></div>
+
+  <h2 id="faq">FAQ</h2>
+  <p><b>Does it cost money?</b> No. Combat is free, with no entry fees and no cash prizes. Points and coins have no cash value.</p>
+  <p><b>Where do the stats come from?</b> Fight data comes from a third-party sports data provider and can be delayed or corrected after a fight.</p>
+  <p><b>Is Combat part of the UFC?</b> No. It's an independent fan-made app and isn't affiliated with or endorsed by any organization listed above. See the <a href="terms.html">Terms</a>.</p>
+  <p><b>How do I reach you?</b> Email <a href="mailto:draftcombatfantasy@gmail.com">draftcombatfantasy@gmail.com</a>.</p>
+
+  <div class="links"><a href="about.html">What is Combat</a><a href="scoring.html">Scoring</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div>
+</div>
+<script src="auto-refresh.js"></script>
+</body>
+</html>
