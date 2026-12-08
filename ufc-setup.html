@@ -86,7 +86,7 @@ input[type=text]:focus{border-color:#D4AF37}
       var st=!w.ready?'<span class="tag">WAITING FOR CARDS</span>':w.is_open?'<span class="tag open">DRAFT OPEN</span>':'<span class="tag">DRAFT OPENS '+wod(w.opens_at).toUpperCase()+'</span>';
       return oct('<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div class="o" style="font-size:19px;letter-spacing:1px;color:'+(on?'#E8C93A':'#F5F2EA')+'">'+wfd(cs[0]?cs[0].date:w.start_date)+(cs.length>1?' to '+wfd(cs[cs.length-1].date):'')+'</div>'+st+'</div>'+
         '<div style="margin-top:6px">'+cs.map(function(c,i){return '<div style="display:flex;gap:10px;padding:5px 0;'+(i?'border-top:1px solid #1F2D52':'')+'"><span class="tiny gold" style="width:52px;flex:none">'+wfd(c.date)+'</span><span style="font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(wnm(c.event_name))+'</span></div>'}).join('')+(cs.length<4?'<div style="display:flex;gap:10px;padding:5px 0;border-top:1px solid #1F2D52"><span class="tiny" style="width:52px;flex:none">TBA</span><span class="tiny">'+(4-cs.length)+' more card'+(4-cs.length===1?'':'s')+' to be announced</span></div>':'')+'</div>'+
-        '<div class="tiny" style="margin-top:6px">'+w.fighter_count+' fighters on these cards</div>',on,'data-a="win" data-v="'+w.start_date+'" style="text-align:left"')}).join('')+'</div>'}
+        '<div class="tiny" style="margin-top:6px">'+w.fighter_count+' fighters on these cards</div>',on,(MOCK&&!w.ready)?'style="text-align:left;opacity:.55;cursor:default"':'data-a="win" data-v="'+w.start_date+'" style="text-align:left"')}).join('')+'</div>'}
   function r(){
     var T=SIZES[S.sz][0],F=SIZES[S.sz][1],need=T*F,P=pool(),left=P-need,h='',k=MOCK?S.step+1:S.step; // k: 0 name,1 block,2 size,3 draft,4 settings,5 review
     if(k===0){
@@ -157,6 +157,6 @@ input[type=text]:focus{border-color:#D4AF37}
   };
   addEventListener('pageshow',function(e){if(e.persisted)location.reload()});
   r();
-  try{var sb=window.CombatAuth&&window.CombatAuth.client;if(sb)sb.rpc('cr_windows').then(function(x){WINS=((x&&x.data)||[]).filter(function(w){return w.start_date==='2027-01-16'});if(!S.win&&WINS.length)S.win=WINS[0].start_date;grab();r()},function(){WINS=[];r()})}catch(e){WINS=[];r()}
+  try{var sb=window.CombatAuth&&window.CombatAuth.client;if(sb)sb.rpc('cr_windows').then(function(x){WINS=((x&&x.data)||[]).filter(function(w){return MOCK?w.start_date>='2027-01-16':w.start_date==='2027-01-16'});if(!S.win&&WINS.length){var rd=WINS.filter(function(w){return w.ready})[0]||WINS[0];S.win=rd.start_date}grab();r()},function(){WINS=[];r()})}catch(e){WINS=[];r()}
 })();
 </script></body></html>
